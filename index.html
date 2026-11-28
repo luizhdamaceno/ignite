@@ -1935,8 +1935,15 @@ function archive(p,s){const sets=[];
   const dur=s.t0&&s.t1?Math.max(1,Math.round((s.t1-s.t0)/60000)):null;
   if(sets.length||Object.keys(nt).length){const x={d:s.t0||Date.now(),p:p.name,sets};if(dur)x.dur=dur;if(Object.keys(nt).length)x.nt=nt;S.hist.unshift(x)}
   S.hist=S.hist.slice(0,HMAX);histRev++;delete S.cur[p.id]}
-function lastSet(n,k,v,aq){for(const h of S.hist){const x=(h.sets||[]).find(x=>x.n===n&&x.k===k&&!!x.a===!!aq&&(x.kg!=null||x.reps!=null)&&vMatch(x.v,v));if(x)return x}return null}
-function histV(n,k){for(const h of S.hist){const x=(h.sets||[]).find(y=>y.n===n&&y.k===k&&!y.a&&y.v);if(x)return x.v}return""}
+/* referência do treino anterior: aquecimento = mesma posição; série de trabalho = a MELHOR série de trabalho do último treino com esse exercício
+   (maior carga; empate: mais repetições), qualquer que tenha sido a posição */
+function lastSet(n,k,v,aq){for(const h of S.hist){if(aq){const x=(h.sets||[]).find(x=>x.n===n&&x.k===k&&x.a&&(x.kg!=null||x.reps!=null)&&vMatch(x.v,v));if(x)return x;continue}
+  const ws=(h.sets||[]).filter(x=>x.n===n&&!x.a&&(x.kg!=null||x.reps!=null)&&vMatch(x.v,v));
+  if(ws.length)return ws.reduce((a,b)=>{const ka=a.kg??-1,kb=b.kg??-1;return kb>ka||kb===ka&&(b.reps??0)>(a.reps??0)?b:a})}return null}
+/* variação de referência: primeiro a usada neste mesmo treino (A, B…); se ele nunca teve esse exercício, a mais recente de qualquer treino */
+function histV(n,k,e){const ok=v=>!e||opts(e).includes(vSplit(v).b);
+  const pick=f=>{for(const h of S.hist){if(!f(h))continue;const x=(h.sets||[]).find(y=>y.n===n&&y.k===k&&!y.a&&y.v&&ok(y.v));if(x)return x.v}return""};
+  return pick(h=>pidOf(h.p)===S.tab)||pick(()=>true)}
 /* dupla progressão: se no último treino todas as séries pesadas bateram o topo da faixa, sugere subir */
 const topR=e=>{const m=String(e.w[1]).match(/\d+/g);return m?+m[m.length-1]:null};
 const incKg=kg=>kg<=12?1:kg<=40?2:2.5;
@@ -1955,7 +1962,7 @@ function fmtMeta(r){const m=String(r).match(/^([\d–\-]+)\s*(.*)$/);return m?es
 function lastNote(n){for(const h of S.hist)if(h.nt&&h.nt[n])return h.nt[n];return""}
 /* exercício feito: o já escolhido > troca planejada no histórico > série anterior de hoje > histórico */
 function defV(e,i,k,s){const l=s.log[i+":"+k];if(l&&l.v!=null)return l.v;
-  const n=Math.max(1,k-e.wu.length+1),hk=histV(e.n,n),hp=n>1?histV(e.n,n-1):"";
+  const n=Math.max(1,k-e.wu.length+1),hk=histV(e.n,n,e),hp=n>1?histV(e.n,n-1,e):"";
   let pv="";for(let j=k-1;j>=0;j--){const x=s.log[i+":"+j];if(x&&x.v){pv=x.v;break}}
   if(hk&&hp&&hk!==hp)return hk;return pv||hk}
 
@@ -2044,8 +2051,8 @@ function openHTML(e,i,s){const st=steps(e),k=s.done[i]||0,fin=k>=st.length,x=st[
   h+=evoChips(e.n)+fatCard(e.n);
   const ln=lastNote(e.n);if(ln)h+=`<p class="ntl">📝 Última nota: ${esc(ln)}</p>`;
   if(!fin){const w=x.t==="w",n=w?k-nw+1:k+1,tot=w?e.w[0]:nw,prev=s.log[i+":"+(k-1)],
-      vv0=defV(e,i,k,s),vs=vSplit(vv0),vq=isMach(vs.b)?(vs.q||defEq(vs.b)):"",vv=vJoin(vs.b,vq),v={...(s.log[i+":"+k]||{})},ls=lastSet(e.n,n,vv,!w);let auto=null;
-    const sg=w?sugKg(e,vv):null;
+      vv0=defV(e,i,k,s),vs=vSplit(vv0),vq=isMach(vs.b)?(vs.q||defEq(vs.b)):"",vv=vJoin(vs.b,vq),v={...(s.log[i+":"+k]||{})},ls0=lastSet(e.n,n,vv,!w),lsOk=x=>!!vv||!x||!x.v||opts(e).includes(vSplit(x.v).b),ls=lsOk(ls0)?ls0:null;let auto=null;
+    const sg0=w?sugKg(e,vv):null,sg=vv||!sg0?sg0:null;
     if(w&&v.kg==null){if(prev&&k>nw&&prev.kg!=null&&(prev.v||"")===vv)auto=prev.kg;else if(sg)auto=sg.to;else if(ls)auto=ls.kg;v.kg=auto}
     h+=`<div class="step ${w?"w":""}"><h4 aria-live="polite">${w?"Série de trabalho":"Aquecimento"} ${n} de ${tot}</h4>
     <p>Meta: ${fmtMeta(x.reps)}</p>${sg?`<p class="sgl">↑ Hora de subir: você fez ${sg.top} reps com ${sg.from} kg. Tente ≈ ${sg.to} kg.</p>`:""}
