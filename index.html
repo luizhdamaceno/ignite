@@ -2007,20 +2007,25 @@ function paceRatio(){const r=[];for(const h of S.hist){if(r.length>=6)break;if(!
     const pp=PV(/\(60 min\)/.test(h.p)?"short":"full",id);if(!pp)continue;const pl_=pp.ex.reduce((a,e)=>a+e.w[0],0),dn=(h.sets||[]).filter(y=>!y.a).length;
     if(dn<pl_*.6)continue;r.push(h.dur/(modelMin(pp)*Math.min(1,dn/pl_)))}
   if(!r.length)return 1;r.sort((a,b)=>a-b);const md=r[r.length>>1];return Math.min(1.4,Math.max(.8,md))}
-function etaMin(p,s){let rem=0,dn=0;p.ex.forEach((e,j)=>{const st=steps(e),k=s.done[j]||0;
+/* tempo que falta, em minutos, pelas séries que faltam × ritmo (histórico + ritmo do dia).
+   Estável: muda no máximo 5 min por série concluída; entre uma série e outra desce com o relógio,
+   mas só até o tempo da série atual (uma pausa longa não "come" o tempo das séries seguintes). */
+function etaRem(p,s){let rem=0,dn=0;p.ex.forEach((e,j)=>{const st=steps(e),k=s.done[j]||0;
     st.forEach((x,q)=>{if(q>=k)rem+=stepSec(x);else dn+=stepSec(x)});if(k===0)rem+=90;else dn+=90});
   let r=paceRatio();const el=s.t0?(Date.now()-s.t0)/60000:0;
   /* ritmo do dia só depois de 15 min de treino, com peso de 30% */
   if(s.t0&&el>=15&&dn>0)r=.7*r+.3*Math.min(1.8,Math.max(.7,el/(dn/60)));
-  let v=Math.round(el+rem/60*r);
-  /* estável: no máximo 5 min de diferença em relação à previsão da série anterior */
+  const base=rem/60*r;if(!s.t0)return base;
+  const c=curEx(p,s),st=c!=null&&p.ex[c]?steps(p.ex[c]):[],nx=st[s.done[c]||0],cap=(nx?stepSec(nx):60)*r/60;
+  const shown=()=>s.etaR==null?null:s.etaR-Math.min(cap,Math.max(0,(Date.now()-(s.etaT||Date.now()))/60000));
   const nd=Object.values(s.done||{}).reduce((a,b)=>a+b,0);
-  if(s.t0&&s.etaB!=null){v=Math.min(s.etaB+5,Math.max(s.etaB-5,v))}
-  if(s.t0&&s.etaN!==nd){s.etaB=v;s.etaN=nd}
-  return v}
+  if(s.etaN!==nd||s.etaR==null){const pv=shown();let v=base;if(pv!=null)v=Math.min(pv+5,Math.max(pv-5,v));s.etaR=v;s.etaT=Date.now();s.etaN=nd}
+  return Math.max(0,shown())}
+/* duração total prevista (decorrido + restante): usada na cor da versão 60 min e no título */
+function etaMin(p,s){const el=s.t0?(Date.now()-s.t0)/60000:0;return Math.round(el+etaRem(p,s))}
 function etaHTML(p,s){const m=etaMin(p,s),sh=verOf(p.id)==="short";
   /* depois de iniciar: mostra o tempo que falta (a cor da versão 60 min continua olhando o total previsto) */
-  const r=s.t0?Math.max(1,Math.round(m-(Date.now()-s.t0)/60000)):m;
+  const r=s.t0?Math.max(1,Math.round(etaRem(p,s))):m;
   return` · <span class="eta ${sh?(m>60?"bad":"ok"):""}" title="${s.t0?"Tempo restante previsto · total ~"+m+" min":"Duração prevista"}">⏱ ~${r} min${s.t0?" restantes":""}</span>`}
 function progHTML(p){const dv=doneView(p);
   if(dv){const tot=dv.cnt.reduce((a,b)=>a+b,0);
