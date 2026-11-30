@@ -3867,7 +3867,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
     delete S.cur[p.id];S.mode[p.id]=m;stopRest();save();render();scrollTo(0,0)}
   else if(a==="open"){const rh=b.offsetHeight;s.open=i;render();animOpen(rh);
     const c=$(".card.cur"),tp=c&&c.getBoundingClientRect().top,hb=$(".top").offsetHeight;if(c&&(tp<hb||tp>innerHeight*.55))setTimeout(focusCur,AD)}
-  else if(a==="close"){animClose(()=>{if(phase().last[p.id]&&!s.t0&&!Object.keys(s.done).length)delete S.cur[p.id];else s.open=-1;save();render()},i)}
+  else if(a==="close"){animClose(()=>{if(phase().last[p.id]&&phase().last[p.id].d>=wkOf(Date.now())&&!s.t0&&!Object.keys(s.done).length)delete S.cur[p.id];else s.open=-1;save();render()},i)}
   else if(a==="back")back(p,i);
   else if(a==="undo"){if(U){const q=P(U.p);if(q)back(q,U.i)}$("#toast").className=""}
   else if(a==="lim"){const k=b.dataset.v,L=new Set(S.lim||[]);L.has(k)?L.delete(k):L.add(k);S.lim=LIMS.map(x=>x.k).filter(x=>L.has(x));save();render()}
