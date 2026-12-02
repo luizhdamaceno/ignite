@@ -2704,7 +2704,7 @@ function defV(e,i,k,s){const l=s.log[i+":"+k];if(l&&l.v!=null)return l.v;
   if(e.esp&&e.esp.fix){for(let j=k-1;j>=0;j--){const x=s.log[i+":"+j];if(x&&x.v)return x.v}return e.esp.principal}
   const n=Math.max(1,k-e.wu.length+1),hk=histV(e.n,n,e),hp=n>1?histV(e.n,n-1,e):"";
   let pv="";for(let j=k-1;j>=0;j--){const x=s.log[i+":"+j];if(x&&x.v){pv=x.v;break}}
-  if(hk&&hp&&hk!==hp)return hk;return pv||hk||principal(e,S.tab)}
+  if(pv)return pv;const o1=opts(e).filter(x=>x!=="Outro");return o1.length===1?o1[0]:""}
 
 /* treino parado há mais de 3 h (ou aberto em outro dia) vai para o histórico; sessões vazias de treino já feito somem */
 const IDLE=3*3600e3;
@@ -2795,7 +2795,7 @@ function openHTML(e,i,s){const st=steps(e),k=s.done[i]||0,fin=k>=st.length,x=st[
   h+=evoChips(e.n)+fatCard(e.n);
   const ln=lastNote(e.n);if(ln)h+=`<p class="ntl">📝 Última nota: ${esc(ln)}</p>`;
   if(!fin){const w=x.t==="w",n=w?k-nw+1:k+1,tot=w?e.w[0]:nw,prev=s.log[i+":"+(k-1)],
-      vv0=defV(e,i,k,s),vs=vSplit(vv0),vq=isMach(vs.b)?(vs.q||defEq(vs.b)):"",vv=vJoin(vs.b,vq),v={...(s.log[i+":"+k]||{})},ls0=lastSet(e.n,n,vv,!w),lsOk=x=>!!vv||!x||!x.v||opts(e).includes(vSplit(x.v).b),ls=lsOk(ls0)?ls0:null;let auto=null;
+      vv0=defV(e,i,k,s),vs=vSplit(vv0),vq=isMach(vs.b)?(vs.q||defEq(vs.b)):"",vv=vJoin(vs.b,vq),v={...(s.log[i+":"+k]||{})},ls0=lastSet(e.n,n,vv,!w),lsOk=x=>!!vv||!x||!x.v||opts(e).includes(vSplit(x.v).b),ls=vv&&lsOk(ls0)?ls0:null;let auto=null;
     const sg0=w?sugKg(e,vv):null,sg=vv||!sg0?sg0:null;
     if(w&&v.kg==null){if(prev&&k>nw&&prev.kg!=null&&(prev.v||"")===vv)auto=prev.kg;else if(sg)auto=sg.to;else if(ls)auto=ls.kg;v.kg=auto}
     h+=`<div class="step ${w?"w":""}"><h4 aria-live="polite">${w?"Série de trabalho":"Aquecimento"} ${n} de ${tot}</h4>
@@ -3949,7 +3949,7 @@ function espaco(e,id){const x=e.esp||espDe(e),pr=principal(e,id);return{...x,pri
 function fichaDia(i,s){const m=s||semTreino()[i].find(x=>x.m==="musc");if(!m||m.id==null)return null;const p=PV(m.v,m.id);if(!p)return null;
   return{id:m.id,v:m.v,p,esp:fichaEsp(m.v,m.id)}}
 const exNome=e=>{const[g,r]=grReg(e);return[r?`${g} · ${r}`:g,principal(e,typeof S!=="undefined"&&F.week.includes(S.tab)?S.tab:null)]};
-function nmHTML(e){const id=F.week.includes(S.tab)?S.tab:null,[g,r]=e.esp?[e.esp.grupo,e.esp.regiao]:grReg(e);return`<small class="gx">${esc(r?`${g} · ${r}`:g)}<i class="vh"> – </i></small>${esc(principal(e,id))}`}
+function nmHTML(e){const id=F.week.includes(S.tab)?S.tab:null,[g,r]=e.esp?[e.esp.grupo,e.esp.regiao]:grReg(e);return`${r?`<small class="gx">${esc(r)}<i class="vh"> – </i></small>`:""}${esc(g)}`}
 const aqTxt=a=>{if(!a.length)return"";const ds=[...new Set(a.map(x=>x.desc))];return`${a.length} × (${a.map(x=>x.reps).join(", ")})${ds.length===1?` · ${ds[0]}`:""}`};
 function espHTML(x){return`<li class="mt-es"><div class="mt-et"><small>${esc(x.regiao?`${x.grupo} · ${x.regiao}`:x.grupo)}</small><b>${esc(x.principal)}</b>${x.alts.length?`<em>+${pl(x.alts.length,"alternativa","alternativas")}</em>`:""}</div>
   <div class="mt-sr">${x.aquec.length?`<span class="aq">Aquec. ${esc(aqTxt(x.aquec))}</span>`:""}<span class="tb">Trabalho ${x.trab.series} × ${esc(x.trab.reps)} · desc. ${esc(x.trab.desc)}</span></div></li>`}
@@ -4422,7 +4422,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
   else if(a==="eq"){const kgI=$("#kg"),rir=$("#rir"),key=b.dataset.ex+":"+b.dataset.k,ob=$("#op")?.value||"";if(!ob)return;
     const kg=kgI&&kgI.value!==kgI.dataset.auto?num(kgI.value):null;
     s.log[key]={kg,reps:num($("#rp")?.value),rir:rir?num(rir.value):null,v:vJoin(ob,b.dataset.q)};save();render()}
-  else if(a==="next"){audio();
+  else if(a==="next"){audio();{const o0=$("#op");if(o0&&!o0.value){opOpen(+o0.dataset.ex,+o0.dataset.k,b);return}}
     const full=$("#kg")?.value!==""&&$("#rp")?.value!==""&&(!$("#rir")||$("#rir").value!=="");
     if(!full&&b.dataset.armed!=="1"){b.dataset.armed="1";b.classList.add("armed");b.textContent="Confirmar";vibe(20);
       clearTimeout(b._t);b._t=setTimeout(()=>{b.dataset.armed="";b.classList.remove("armed");b.textContent="Concluir série"},4000);return}
@@ -4499,7 +4499,7 @@ function opOpen(ex,k,trig){const p=P(S.tab);if(!p||!p.ex[ex])return;const e=p.ex
   const allOff=!ok.length&&blk.length;
   const el=$("#ops");OPS={ex,k,trig};
   el.innerHTML=`<div class="bd" data-act="opclose"></div><div class="sh" role="dialog" aria-modal="true" aria-labelledby="opsT"><div class="hnd" aria-hidden="true"></div>
-    <div class="shh"><div class="hx"><h3 id="opsT">Exercício feito</h3><small>${esc(e.n)}</small></div><button type="button" class="x" data-act="opclose" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div class="shh"><div class="hx"><h3 id="opsT">Exercício feito</h3><small>${(([g,r])=>esc(r?`${g} · ${r}`:g))(e.esp?[e.esp.grupo,e.esp.regiao]:grReg(e))}</small></div><button type="button" class="x" data-act="opclose" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
     <div class="ls" role="listbox" aria-labelledby="opsT">${g("Mais usados",top)}${g(top.length?"Todos":"Opções",rest)}${allOff?`<p class="lnote">Todas as opções desta lista forçam uma região marcada nas suas limitações. Use “Outro” e anote o que fez.</p>`:""}${g("Outra opção",["Outro"])}${blk.length?`<div class="gh" role="presentation">Indisponíveis · suas limitações</div>${blk.map(off).join("")}`:""}</div></div>`;
   el.hidden=false;document.documentElement.classList.add("lock");
   requestAnimationFrame(()=>{el.classList.add("on");(el.querySelector(".op.on")||el.querySelector(".op"))?.focus({preventScroll:true});const on=el.querySelector(".op.on");if(on)on.scrollIntoView({block:"center"})});
