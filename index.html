@@ -2798,7 +2798,7 @@ function panelHTML(p){const dv=doneView(p);if(dv)return"";const{s,d,t}=stat(p),c
   const vf=PV("full",p.id),vs=PV("short",p.id),sc=q=>q.ex.reduce((a,e)=>a+e.w[0],0),cv=verOf(p.id);
   h+=`<div class="seg" role="group" aria-label="Versão do treino"><button data-act="mode" data-m="short" aria-pressed="${cv==="short"}">Curta · 60 min<small>${sc(vs)} séries</small></button><button data-act="mode" data-m="full" aria-pressed="${cv==="full"}">Longa · completa<small>${sc(vf)} séries</small></button></div>`;
   p.ex.forEach((e,i)=>{const n=steps(e).length,k=s.done[i]||0;
-    h+=i===c?openHTML(e,i,s):`<button class="row ${k>=n?"done":fzc(e.n)}" data-act="open" data-ex="${i}"><span class="num">${k>=n?"✓":i+1}</span><span class="nm">${nmHTML(e)}</span><span class="sm">${k>=n?trnRowXP(p,i,e,k):`${Math.max(0,k-e.wu.length)}/${e.w[0]} ${e.w[0]===1?"série":"séries"}`}</span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`});
+    h+=i===c?openHTML(e,i,s):`<button class="row ${k>=n?"done":""}" data-act="open" data-ex="${i}"><span class="num">${k>=n?"✓":i+1}</span><span class="nm">${nmHTML(e)}</span><span class="sm">${k>=n?trnRowXP(p,i,e,k):`${Math.max(0,k-e.wu.length)}/${e.w[0]} ${e.w[0]===1?"série":"séries"}`}</span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`});
   if(d>=t)h+=`<div class="ban"><div><b>Treino concluído</b><br>Bom trabalho! Salve para guardar suas cargas.</div></div><button class="go" data-act="finish">Salvar treino</button>`;
   else if(s.t0)h+=`<div class="act tm-a"><button class="lk" data-act="finish">Encerrar e salvar</button><button type="button" class="tmn" data-act="tmenu" aria-label="Mais opções do treino">⋯</button><button type="button" hidden data-act="reset"></button></div>`;
   return h}
@@ -2810,7 +2810,7 @@ function doneHTML(p,dv){let h=headHTML(p).replace(/<div class="seg"[\s\S]*?<\/di
     h+=`<button class="row ${c?"done":fzc(e.n)}" data-act="open" data-ex="${i}"><span class="num">${c?"✓":i+1}</span><span class="nm">${nmHTML(e)}</span><span class="sm">${c?pl(c,"série","séries"):"0/"+e.w[0]+" séries"}</span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`});
   return h}
 function openHTML(e,i,s){const st=steps(e),k=s.done[i]||0,fin=k>=st.length,x=st[k],nw=e.wu.length;
-  let h=`<article class="card cur${fzc(e.n)}"><button class="t2 tg" data-act="close" data-ex="${i}" aria-expanded="true"><span class="num">${i+1}</span><h3 class="nm">${nmHTML(e)}</h3>${e.tag==="Treino fixo"?"":`<span class="tag">${esc(e.tag)}</span>`}<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cb">
+  let h=`<article class="card cur"><button class="t2 tg" data-act="close" data-ex="${i}" aria-expanded="true"><span class="num">${i+1}</span><h3 class="nm">${nmHTML(e)}</h3>${e.tag==="Treino fixo"?"":`<span class="tag">${esc(e.tag)}</span>`}<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cb">
   
   <div class="dots" aria-hidden="true">${st.map((y,j)=>`<span class="dot ${y.t==="w"?"w":""} ${j<k?"ok":""} ${j===k?"on":""}">${y.t==="a"?"A"+(j+1):"T"+(j-nw+1)}</span>`).join("")}</div>`;
   h+=evoChips(e.n)+fatCard(e.n);
@@ -2823,8 +2823,8 @@ function openHTML(e,i,s){const st=steps(e),k=s.done[i]||0,fin=k>=st.length,x=st[
     <p>Meta: ${fmtMeta(x.reps)}</p>${sg?`<p class="sgl">↑ Hora de subir: você fez ${sg.top} reps com ${sg.from} kg. Tente ≈ ${sg.to} kg.</p>`:""}
     <div class="in"><div><label id="opL">Exercício feito</label><input type="hidden" id="op" data-ex="${i}" data-k="${k}" value="${esc(vs.b)}"><button type="button" class="opb ${vs.b?"":"emp"}" data-act="opopen" data-ex="${i}" data-k="${k}" aria-haspopup="dialog" aria-labelledby="opL opN"><span class="opn" id="opN">${vs.b?esc(vs.b):"Escolha o exercício…"}</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${vs.b&&limOf(vs.b).length?`<p class="limw" role="note">⚠ ${esc(limTxt(limOf(vs.b)))}. Toque acima para trocar.</p>`:""}${vq?`<div class="eqs" role="group" aria-label="Tipo de carga">${EQS.map(q=>`<button type="button" class="${q===vq?"on":""}" aria-pressed="${q===vq}" data-act="eq" data-ex="${i}" data-k="${k}" data-q="${q}">${EQL[q]}</button>`).join("")}</div>`:""}</div></div>
     <div class="in" style="grid-template-columns:repeat(${w?3:2},minmax(0,1fr))">
-      <div><label for="kg">${perSide(vv)?"Kg/lado":"Carga (kg)"}<small class="lh ${ls&&ls.kg!=null?"on":""}"><span class="lw">Última </span>${ls&&ls.kg!=null?ls.kg+" kg":"—"}</small></label><input id="kg" type="number" inputmode="decimal" step="0.5" min="0" value="${v.kg??""}" data-auto="${auto??""}"></div>
-      <div><label for="rp">Reps feitas<small class="lh ${ls&&ls.reps!=null?"on":""}"><span class="lw">Última </span>${ls&&ls.reps!=null?ls.reps+" reps":"—"}</small></label><input id="rp" type="number" inputmode="numeric" min="0" value="${v.reps??""}"></div>
+      <div><label for="kg">${perSide(vv)?"Kg/lado":"Carga (kg)"}<small class="lh ${ls&&ls.kg!=null?"on":""}">${ls&&ls.kg!=null?ls.kg:"—"} kg</small></label><input id="kg" type="number" inputmode="decimal" step="0.5" min="0" value="${v.kg??""}" data-auto="${auto??""}"></div>
+      <div><label for="rp">Reps feitas<small class="lh ${ls&&ls.reps!=null?"on":""}">${ls&&ls.reps!=null?ls.reps:"—"} reps</small></label><input id="rp" type="number" inputmode="numeric" min="0" value="${v.reps??""}"></div>
       ${w?`<div><label for="rir">RIR<small class="lh" style="visibility:hidden">—</small></label><select id="rir"><option value="">—</option>${[0,1,2,3].map(r=>`<option ${v.rir===r?"selected":""}>${r}</option>`).join("")}</select></div>`:""}
     </div><button class="go" data-act="next" data-ex="${i}">Concluir série</button></div>`}
   else h+=`<div class="fin">✓ Exercício concluído</div>`;
@@ -3585,11 +3585,19 @@ var ATREX={};
 function atrExHist(d){atrCalc();return ATREX[d]||{}}
 /* treino em andamento: mesma conta do treino salvo (duração estimada pelo relógio, mín. 2,5 e máx. 5 min por série + 20),
    com o volume da semana já feito em cada exercício; sem recordes (entram ao salvar). ex[i] = XP do exercício i */
+/* ritmo médio (min por série) dos últimos 20 treinos com duração; entre 2,5 e 5; sem histórico = 3,5 */
+function atrRitmo(){const L=(S.hist||[]).filter(h=>+h.dur>0&&(h.sets||[]).length).slice(0,20).map(h=>h.dur/h.sets.length).sort((a,b)=>a-b);
+  if(!L.length)return 3.5;const m=L.length%2?L[(L.length-1)/2]:(L[L.length/2-1]+L[L.length/2])/2;return Math.min(5,Math.max(2.5,m))}
 function atrLiveEx(id){const p=P(id),s=S.cur[id],out={tot:0,ex:[]};if(!p||!s||!s.t0)return out;const C=ATRCFG(),now=Date.now(),w=atrWk(now),vol={};
   (S.hist||[]).forEach(h=>{if(atrWk(h.d)!==w)return;(h.sets||[]).forEach(y=>{if(!y.a)vol[y.n]=(vol[y.n]||0)+atrEfet(y)})});
+  const vol0=Object.assign({},vol);
   const sets=[];p.ex.forEach((e,i)=>{const st=steps(e);for(let j=0;j<Math.min(s.done[i]||0,st.length);j++){const l=s.log[i+":"+j]||{};const y={n:e.n,v:l.v,kg:l.kg,reps:+l.reps>0?l.reps:10,rir:l.rir,i};if(st[j].t!=="w")y.a=1;sets.push(y)}});
   if(!sets.length)return out;const dur=Math.min(Math.max((now-s.t0)/6e4,sets.length*2.5),sets.length*5+20),x=dur*atrEsfRIR(sets)*C.F;
   let N=0;const ex=p.ex.map(()=>0);sets.forEach(y=>{if(y.a)return;const e=atrEfet(y),f=atrFShare(y);vol[y.n]=(vol[y.n]||0)+e;N+=e;ex[y.i]+=e*f+e*(1-f)*atrVol(vol[y.n])});
+  /* 03/12: XP mostrado em cada exercício concluído = séries × ritmo médio dos treinos do usuário (min/série) × esforço do exercício × 0,6,
+     com a divisão Força × Hipertrofia (retorno decrescente do volume). Fica fixo quando o exercício termina; o total do topo segue o relógio. */
+  const rit=atrRitmo();out.exR=p.ex.map((e,i)=>{const ys=sets.filter(y=>y.i===i);if(!ys.length)return 0;const es=atrEsfRIR(ys),vb=Object.assign({},vol0);
+    let v=0;ys.forEach(y=>{if(y.a){v+=1;return}const ef=atrEfet(y),f=atrFShare(y);vb[y.n]=(vb[y.n]||0)+ef;v+=f+(1-f)*atrVol(vb[y.n])});return rit*es*C.F*v});
   if(!N){out.tot=Math.round(x);out.ex=ex;return out}
   out.ex=ex.map(v=>x*v/N);out.tot=Math.round(out.ex.reduce((a,b)=>a+b,0));return out}
 function atrEventos(){ATREX={};const C=ATRCFG(),E=[],vol={},best={},visto={},M=(typeof GCFG!=="undefined"&&GCFG.modalidades)||{};
@@ -4267,7 +4275,7 @@ const fzc=n=>{const g=grpOf(n);return FG&&g&&FG.groups.includes(g)?" fzr":""};
 function fatCard(n){const g=grpOf(n);if(!FG||!g||!FG.groups.includes(g))return"";
   return`<details class="fz"><summary><span class="fzi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><b>Fadiga em ${esc(g)}: carga em queda há 2 semanas</b></summary><span class="fzt">Considere uma semana leve: mesma carga, metade das séries. <button class="lk" data-act="go" data-v="e" data-g="${esc(g)}">Ver no corpo →</button></span></details>`}
 function evoChips(n){const g=grpOf(n);let o=g&&EV&&EV.G[g];if(!o)return"";let fk=false;
-  return`<div class="chips evc" aria-label="Evolução de ${esc(g)}"><span class="ch gname">${esc(g)}</span><span class="cbr"></span><span class="ch ${tcls(o.trS,.1)}">Séries ${arr(o.trS,.1)} ${pct(o.trS)}</span><span class="ch ${tcls(o.trF,.1)}">Freq. ${arr(o.trF,.1)} ${pct(o.trF)}</span><span class="ch ${tcls(o.trK,.02)}">Carga ${arr(o.trK,.02)} ${pct(o.trK)}</span></div>`}
+  return`<div class="chips evc" aria-label="Evolução de ${esc(g)}"><button type="button" class="ch gname" data-act="go" data-v="e" data-g="${esc(g)}" aria-label="Ver ${esc(g)} em Evolução">${esc(g)}</button><span class="cbr"></span><span class="ch ${tcls(o.trS,.1)}">Séries ${arr(o.trS,.1)} ${pct(o.trS)}</span><span class="ch ${tcls(o.trF,.1)}">Freq. ${arr(o.trF,.1)} ${pct(o.trF)}</span><span class="ch ${tcls(o.trK,.02)}">Carga ${arr(o.trK,.02)} ${pct(o.trK)}</span></div>`}
 function doneFx(){if(reduce)return;let o=document.getElementById("dfx");if(o)o.remove();
   o=document.createElement("div");o.id="dfx";o.setAttribute("aria-hidden","true");
   o.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg>';
@@ -4601,7 +4609,7 @@ function justHTML(){if(!JUST)return"";var h=S.hist.find(function(x){return x.d==
   ${gs.length?`<div class="hm-jg"><span>Trabalhados hoje</span><div class="chips">${gs.map(function(g){return`<button class="ch" data-act="go" data-v="e" data-g="${esc(g)}">${esc(g)}</button>`}).join("")}</div></div>`:""}</section>`}
 
 /* XP do exercício concluído durante o treino (no lugar de "3/3 séries") */
-function trnRowXP(p,i,e,k){var v=Math.round((atrLiveEx(p.id).ex[i])||0);
+function trnRowXP(p,i,e,k){var L=atrLiveEx(p.id),v=Math.round(((L.exR||L.ex)[i])||0);
   return v>0?`<b class="xpx">+${v.toLocaleString("pt-BR")} XP</b>`:`${Math.max(0,k-e.wu.length)}/${e.w[0]} ${e.w[0]===1?"série":"séries"}`}
 
 /* Perfil › Backup (o histórico de treinos foi para Evolução › Atividades) */
