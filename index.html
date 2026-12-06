@@ -3066,7 +3066,7 @@ function indData(E){const{W,N}=E,L=N-2,V={},SRC={};
 let IDX=null;
 function mSt(g,E,fg){if(DIRG.has(g))return bodySt(g,E,fg);const d=IDX[g];if(!d||!d.w.some(v=>v>0))return"nw";const v=d.tr;if(v===undefined||v===null)return"nd";const r=rp(v);return r>0?"up":r<0?"dn":"eq"}
 const BST={fz:"Fadiga",dn:"Em queda",up:"Subindo",eq:"Estável",nd:"Sem dados",nw:"Não trabalhado"};
-function bodySt(g,E,fg){const o=E.G[g];if(!o)return"nd";if(fg&&fg.groups.includes(g))return"fz";const v=o.trK;if(v===undefined||v===null)return"nd";const r=rp(v);return r>0?"up":r<0?"dn":"eq"}
+function bodySt(g,E,fg){const o=E.G[g];if(!o)return"nd";if(fg&&fg.groups.includes(g))return"fz";const v=zz(o.trK,.02);if(v===undefined||v===null)return"nd";const r=rp(v);return r>0?"up":r<0?"dn":"eq"}
 function indRel(g){const d=IDX&&IDX[g];if(!d||!d.avg)return"";return`<p class="mrel">Volume indireto: <b>+${nf(d.avg)} séries equivalentes/semana</b> de ${Object.keys(d.src).map(esc).join(", ")}</p>`}
 function medRel(g){const m=MEDS.find(x=>x.g.includes(g));if(!m)return"";const pts=(S.med||[]).filter(x=>x[m.k]!=null).sort((a,b)=>a.d-b.d);if(!pts.length)return"";
   const a=pts[pts.length-1],b=pts[pts.length-2],v=b?a[m.k]-b[m.k]:null,c=v==null||Math.abs(v)<.05?"eq":(v>0)===m.up?"up":"dn";
@@ -3076,7 +3076,7 @@ function showM(g){const p=$("#bmi");if(!p)return;
     const d=IDX&&IDX[g];const st=BSE?mSt(g,BSE.E,BSE.fg):null,ind=!DIRG.has(g);let h=`<div class="bmt"><b>${esc(MLBL[g]||g)}</b>${st?`<span class="ch lgp p-${st}">${BST[st]}</span>`:""}${ind&&st!=="nw"?`<span class="ch lgp p-ind">Indireto</span>`:""}</div>`;
     if(DIRG.has(g)&&EV&&EV.G[g]){const o=EV.G[g],m=o.meta,fz=FG&&FG.groups.includes(g);
       h+=`<p>${sdLine(o,m)}</p>
-      <span class="chips"><span class="ch ${tcls(zz(o.trS,o.zS))}">Séries ${arr(zz(o.trS,o.zS))} ${pct(o.trS)}</span><span class="ch ${tcls(zz(o.trF,o.zF))}">Freq. ${arr(zz(o.trF,o.zF))} ${pct(o.trF)}</span><span class="ch ${tcls(o.trK)}">Carga ${arr(o.trK)} ${pct(o.trK)}</span></span>
+      <span class="chips"><span class="ch ${tcls(zz(o.trS,o.zS))}">Séries ${arr(zz(o.trS,o.zS))} ${pz(o.trS,o.zS)}</span><span class="ch ${tcls(zz(o.trF,o.zF))}">Freq. ${arr(zz(o.trF,o.zF))} ${pz(o.trF,o.zF)}</span><span class="ch ${tcls(zz(o.trK,.02))}">Carga ${arr(zz(o.trK,.02))} ${pz(o.trK,.02)}</span></span>
       ${fz?`<p class="bmf2">⚠️ Fadiga: carga em queda há 2 semanas. Considere uma semana leve.</p>`:""}${indRel(g)}${medRel(g)}
       <button class="lk" data-act="bgo" data-g="${esc(g)}">Ver gráficos e histórico ↓</button>`}
     else if(!d||!d.w.some(v=>v>0))h+=`<p>Não é trabalhado pelo plano atual, nem direta nem indiretamente.</p>`;
@@ -3126,7 +3126,7 @@ function evoHTML0(){FLT=null;const hist=S.hist,N=8,E=evoData(hist,N),{W,G}=E,XS=
   GRP.forEach(([,g])=>{const o=G[g],m=o.meta;
     const fz=fg&&fg.groups.includes(g),ia=!DIRG.has(g)&&IDX&&IDX[g]&&IDX[g].avg;
     h+=`<details class="evo${fz?" fzg":""}" data-g="${esc(g)}"><summary><div class="sw"><span class="gn">${esc(g)}</span><span class="gs">${DIRG.has(g)?sdLine(o,m):"Sem treino direto no plano"}</span>
-      ${DIRG.has(g)?`<span class="chips"><span class="ch ${tcls(zz(o.trS,o.zS))}">Séries ${arr(zz(o.trS,o.zS))} ${pct(o.trS)}</span><span class="ch ${tcls(zz(o.trF,o.zF))}">Freq. ${arr(zz(o.trF,o.zF))} ${pct(o.trF)}</span><span class="ch ${tcls(o.trK,.02)}">Carga ${arr(o.trK,.02)} ${pct(o.trK)}</span></span>`:ia?`<span class="chips"><span class="ch lgp p-ind">Indireto · ~${nf(ia)} séries/sem</span></span>`:""}</div></summary>
+      ${DIRG.has(g)?`<span class="chips"><span class="ch ${tcls(zz(o.trS,o.zS))}">Séries ${arr(zz(o.trS,o.zS))} ${pz(o.trS,o.zS)}</span><span class="ch ${tcls(zz(o.trF,o.zF))}">Freq. ${arr(zz(o.trF,o.zF))} ${pz(o.trF,o.zF)}</span><span class="ch ${tcls(zz(o.trK,.02))}">Carga ${arr(zz(o.trK,.02))} ${pz(o.trK,.02)}</span></span>`:ia?`<span class="chips"><span class="ch lgp p-ind">Indireto · ~${nf(ia)} séries/sem</span></span>`:""}</div></summary>
       <div class="evb">${DIRG.has(g)?"":`<p class="mrel">Este músculo ainda não tem exercício direto no plano. Quando tiver, as séries, a frequência e a carga aparecem aqui.</p>`}${medRel(g)}${indRel(g)}${bars(o,W,N)}
       <table class="evt"><thead><tr><th>Semana</th><th class="c">Séries</th><th class="c">Dias<br>treinados</th><th class="r">Volume<br><small>kg × reps</small></th></tr></thead><tbody>${W.map((w,i)=>[w,i]).reverse().map(([w,i])=>`<tr class="${i===N-1?"cur":""}"><td>${dm(w)} a ${dm(w+6*864e5)}${i===N-1?"<small> atual</small>":""}</td><td class="c">${o.sets[i]}</td><td class="c dwk">${[...new Set(Object.values(o.wd[i]||{}))].sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>WD[x]).join(" · ")||"—"}</td><td class="r">${Math.round(o.vol[i]).toLocaleString("pt-BR")}</td></tr>`).join("")}</tbody></table>
       ${Object.entries(o.ex).map(([key,a])=>{const[nn,vv]=key.split("\u0001"),n=nn+(vv?" · "+vv:"");const pts=a.map((x,i)=>x?`<span><i>${wdm(x.d)}</i> ${x.kg} kg × ${x.reps}</span>`:"").filter(Boolean).slice(-6);const sr=XS.M[key]||[],fv=sr.find(v=>v!=null),lv=[...sr].reverse().find(v=>v!=null);
@@ -3146,7 +3146,7 @@ function fatigue(){if(!EV)return null;const L=EV.N-2,groups=[];
 function fatCard(n){const g=grpOf(n);if(!FG||!g||!FG.groups.includes(g))return"";
   return`<details class="fz"><summary><span class="fzi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><b>Fadiga em ${esc(g)}: carga em queda há 2 semanas</b></summary><span class="fzt">Considere uma semana leve: mesma carga, metade das séries. <button class="lk" data-act="go" data-v="e" data-g="${esc(g)}">Ver no corpo →</button></span></details>`}
 function evoChips(n){const g=grpOf(n);let o=g&&EV&&EV.G[g];if(!o)return"";let fk=false;
-  return`<div class="chips evc" aria-label="Evolução de ${esc(g)}"><button type="button" class="ch gname" data-act="go" data-v="e" data-g="${esc(g)}" aria-label="Ver ${esc(g)} em Evolução">${esc(g)}</button><span class="cbr"></span><span class="ch ${tcls(zz(o.trS,o.zS))}">Séries ${arr(zz(o.trS,o.zS))} ${pct(o.trS)}</span><span class="ch ${tcls(zz(o.trF,o.zF))}">Freq. ${arr(zz(o.trF,o.zF))} ${pct(o.trF)}</span><span class="ch ${tcls(o.trK,.02)}">Carga ${arr(o.trK,.02)} ${pct(o.trK)}</span></div>`}
+  return`<div class="chips evc" aria-label="Evolução de ${esc(g)}"><button type="button" class="ch gname" data-act="go" data-v="e" data-g="${esc(g)}" aria-label="Ver ${esc(g)} em Evolução">${esc(g)}</button><span class="cbr"></span><span class="ch ${tcls(zz(o.trS,o.zS))}">Séries ${arr(zz(o.trS,o.zS))} ${pz(o.trS,o.zS)}</span><span class="ch ${tcls(zz(o.trF,o.zF))}">Freq. ${arr(zz(o.trF,o.zF))} ${pz(o.trF,o.zF)}</span><span class="ch ${tcls(zz(o.trK,.02))}">Carga ${arr(zz(o.trK,.02))} ${pz(o.trK,.02)}</span></div>`}
 function doneFx(){if(reduce)return;let o=document.getElementById("dfx");if(o)o.remove();
   o=document.createElement("div");o.id="dfx";o.setAttribute("aria-hidden","true");
   o.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg>';
@@ -3582,6 +3582,8 @@ function tendSF(hist,g){var D=864e5,dn=function(t){var x=new Date(t);x.setHours(
   var bd=B[1]*oa/ob,z=Math.max(.2,bd?1/bd:1),t=function(x,y){x/=oa;y/=ob;return y?x/y-1:(x?null:0)};
   return{S:t(A[0],B[0]),F:t(A[1],B[1]),zS:z,zF:z}}
 function zz(v,z){return v===undefined||v===null?v:Math.abs(v)<=(z||0)?0:v}
+/* 06/12 (v34.20) pílulas Séries · Freq. · Carga no mesmo padrão: dentro da zona de estabilidade só "→", sem número (Carga: zona ±2%) */
+function pz(v,z){return v===undefined||v===null?pct(v):Math.abs(v)<=(z||0)?"":pct(v)}
 
 </script>
 </body>
