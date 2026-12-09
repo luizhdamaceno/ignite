@@ -273,7 +273,7 @@ function sweep(){let ch=false;Object.keys(S.cur).forEach(id=>{const p=P(id),s=S.
     if(!p||!s){delete S.cur[id];ch=true;return}
     const la=s.t1||s.t0;
     if(s.t0&&(Date.now()-la>IDLE||day(la)!==day(Date.now())&&Date.now()-la>3600e3)){diag("treino arquivado por tempo parado: "+p.name);archive(p,s);ch=true}
-    else if(!s.t0&&!Object.keys(s.done||{}).length&&S.tab!==id&&typeof phase==="function"&&phase().last[id]){delete S.cur[id];ch=true}});
+    else if(!s.t0&&!Object.keys(s.done||{}).length&&S.tab!==id&&typeof cicIdFeito==="function"&&cicIdFeito(id)){delete S.cur[id];ch=true}});
   return ch}
 
 /* ---------- render ---------- */
@@ -421,9 +421,7 @@ function goTo(tab,o={}){EDH=null;MEDF=false;JUST=null;RUNF=!!o.run;S.tab=tab;sav
   else if(o.run)scrollToEl($("#runf"));
   else scrollTo(0,0)}
 /* próximo treino que trabalha o grupo diretamente, seguindo a ordem do ciclo */
-function nextWith(g){const ids=F.week.filter(t=>!isRest(t)),PH=phase(),st=Math.max(0,ids.indexOf(nextW().id));
-  const ord=[...ids.slice(st),...ids.slice(0,st)],has=id=>P(id).ex.some(e=>grpOf(e.n)===g);
-  return ord.find(id=>has(id)&&!PH.done.has(id))||ord.find(has)||null}
+
 const fdl=t=>new Date(t).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
 /* resumo do treino recém-concluído, mostrado no Início */
 
@@ -450,7 +448,7 @@ const GCFG={
   etapas:[[1,"Iniciante","🌱"],[5,"Focado","🎯"],[10,"Constante","🔁"],[15,"Incansável","⚡"],[20,"Inabalável","🛡️"],[30,"Alto Desempenho","🚀"],[40,"Lendário","👑"]],
   /* meta semanal = nº de treinos fixos da ficha (hoje 4: A–D). Cada treino que faltar tira 1/meta da barra do nível atual,
      então a semana inteira parada custa sempre 1 nível, com 3, 4, 5 ou 6 treinos fixos */
-  get meta(){return typeof FIX!=="undefined"&&FIX.length?FIX.length:4},
+  get meta(){try{if(typeof cicMeta==="function")return cicMeta()}catch(_){}return 4},
   get falta(){return 1/this.meta},
   pausas:2,                                      /* pausas por trimestre */
   /* frequência exigida para manter o nível: [a partir do nível, treinos por semana] — 1×→até 10 · 2×→até 20 · 3×→até 30 · 4×→até 39 · 5×→40 */
@@ -514,7 +512,7 @@ const lvlOf=xp=>{let n=1,r=xp;while(r>=GCFG.nivel(n)){r-=GCFG.nivel(n);n++}retur
 const mesOf=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};
 const triOf=t=>Math.floor(mesOf(t)/3);
 /* XP de um treino planejado (versão escolhida de cada treino fixo), base da perda por falta */
-function planXP(){const X=GCFG.xp;return Math.round(avg(FIX.map(id=>{const p=P(id);return X.treino+X.serie*p.ex.reduce((a,e)=>a+e.w[0],0)+X.aquec*p.ex.reduce((a,e)=>a+e.wu.length,0)}))/10)*10}
+
 const pausesLeft=w=>GCFG.pausas-(S.pause||[]).filter(x=>x!==w&&triOf(x)===triOf(w)).length;
 let GM=null,GMK="";
 /* XP do treino em andamento: cada série concluída já conta (trabalho e aquecimento) */
@@ -530,7 +528,7 @@ function game(){fichaSnap();try{if(cicHRec())save()}catch(_){}const key=JSON.str
   const H=S.hist.filter(h=>(h.sets||[]).length).slice().sort((a,b)=>a.d-b.d);
   const R=(S.runs||[]).slice().sort((a,b)=>a.d-b.d);
   /* fatos em ordem cronológica */
-  const best={},lastTop={},prEx=new Set(),wkFix={},wkN={},wkVol={},wkLd={},wkRun={},mTr={},mPr={};
+  const best={},lastTop={},prEx=new Set(),wkN={},wkVol={},wkLd={},wkRun={},mTr={},mPr={};
   const cnt={tr:0,sk:0,ld:0,pr:0,prx:0,cy:0,vol:0,wk4:0,back:0,run:0,km:0};const cyD=new Map(cicCompletas().map(c=>[c.d,c.n])),cyF=new Set();let lastAct=null,wkStreak=0,lastFullWk=null;
   const facts=[...H.map(h=>({d:h.d,h})),...R.map(r=>({d:r.d,r})),...(S.ativ||[]).map(a=>({d:a.d,a}))].sort((a,b)=>a.d-b.d);
   const conqAt={};const chk=d=>GCFG.conq.forEach(c=>{if(!conqAt[c.id]&&cnt[c.k]>=c.a){conqAt[c.id]=d;add("cq:"+c.id,d,c.xp,"cq",`Conquista: ${c.t}`,c.ic)}});
@@ -551,9 +549,7 @@ function game(){fichaSnap();try{if(cicHRec())save()}catch(_){}const key=JSON.str
         best[k]=Math.max(best[k]||0,o.e);lastTop[k]=Math.max(o.kg||0,0)});
       /* meta semanal: qualquer treino registrado conta (mesmo de uma ficha antiga que não existe mais) */
       if(ws.length||h.sets.length)marca(d);
-      /* treinos fixos da semana (ficha vigente na data) — usado na tela da semana */
-      const fx=fixAt(d);if(id!=null&&fx.includes(id))(wkFix[w]=wkFix[w]||new Set()).add(id);
-      /* missão semanal de consistência: concluída no 4º treino fixo da semana */
+      /* missão semanal "Evolução de carga": subiu a carga em algum exercício na semana */
       if(wkLd[w]===1){wkLd[w]=2;const mi=GCFG.semanais[1];add("ms:ld:"+w,d,mi.xp,"ms",`Missão: ${mi.t}`,mi.ic)}
       /* semana de volume recorde (precisa de 2 semanas anteriores) */
       const prev=Object.keys(wkVol).map(Number).filter(x=>x<w);if(prev.length>=2&&wkVol[w]>Math.max(...prev.map(x=>wkVol[x]))&&!cnt.vol)cnt.vol=1;
@@ -626,7 +622,7 @@ function game(){fichaSnap();try{if(cicHRec())save()}catch(_){}const key=JSON.str
   for(let i=ev.length-1;i>=0;i--)if(ev[i].t==="pzx"||(ev[i].t==="mt"||ATR_ON&&ev[i].t==="pn")&&!ev[i].xp)ev.splice(i,1);
   const L=lvlOf(tot),PX=Math.round(GCFG.nivel(L.n)/metaAt(Date.now()));
   /* missões da semana e do mês atuais */
-  const w0=wkOf(Date.now()),m0=mesOf(Date.now()),fx=(wkFix[w0]||new Set()).size;
+  const w0=wkOf(Date.now()),m0=mesOf(Date.now());
   const mw0=metaAt(Date.now()),mis=[{...GCFG.semanais[0],xp:misXP(GCFG.semanais[0].xp,mw0),per:"Semanal",o:`Treinar ${mw0} dias na semana (qualquer modalidade)`,cur:Math.min(wkN[w0]||0,mw0),alvo:mw0,ok:!!wkDone[w0]},
     {...GCFG.semanais[1],per:"Semanal",cur:wkLd[w0]?1:0,alvo:1,ok:!!wkLd[w0]},
     {...GCFG.semanais[2],per:"Semanal",cur:wkRun[w0]?1:0,alvo:1,ok:!!wkRun[w0]},
@@ -1097,7 +1093,7 @@ const IC={
   t:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9.5v5M6 7.5v9M18 7.5v9M21 9.5v5M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   e:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 20h16M6.5 16.5v-4M11 16.5V8.5M15.5 16.5v-6M20 16.5V5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   p:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'};
-function navTop(){const t=S.tab,sc=SEC(t),PH=phase(),G=game();if(sc==="t"){TRL=t;if(DIA==null||diaId(DIA)!==t||!semTreino()[DIA].length){const c=cicEstado();DIA=c.hoje!=null&&diaId(c.hoje)===t?c.hoje:c.prox!=null&&diaId(c.prox)===t?c.prox:(c.A.find(i=>diaId(i)===t)??c.prox??hojeI())}}
+function navTop(){const t=S.tab,sc=SEC(t),G=game();if(sc==="t"){TRL=t;if(DIA==null||diaId(DIA)!==t||!semTreino()[DIA].length){const c=cicEstado();DIA=c.hoje!=null&&diaId(c.hoje)===t?c.hoje:c.prox!=null&&diaId(c.prox)===t?c.prox:(c.A.find(i=>diaId(i)===t)??c.prox??hojeI())}}
   const fd=fdl(Date.now());let eb="",ti="",bk=null;
   if(t==="i"){eb=cap(fd);ti="Hoje"}else if(t==="j"){eb="Missões, conquistas e XP";ti="Jornada";bk="i"}
   else if(sc==="t"){eb="Sua ficha de treino";ti="Treino"}else if(sc==="e"){eb="Corpo, medidas e corrida";ti="Evolução"}
@@ -1879,8 +1875,8 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
   else if(a==="plus"&&T){T.end+=15000;T.fin=false;$("#rest").className="on";$("#rl").textContent="Descanso";tick()}
   else if(a==="skip"){diag("descanso: Pular");stopRest()}
   else if(a==="finish"){if(!p)return;const{d,t}=stat(p);if(d<t&&!b.closest("#ops")){doneSheet(p.id,1);return}
-    const ph0=phase().n,n0=streak().n;archive(p,s);stopRest();const hd=S.hist.reduce((m,x)=>Math.max(m,x.d),0);
-    S.tab=p.id;EDH=null;RUNF=false;JUST={d:hd,n0,cyc:phase().n>ph0};save();render();scrollTo(0,0);if(typeof doneFx==="function")doneFx()}
+    const ph0=cicCompletas().length,n0=streak().n;archive(p,s);stopRest();const hd=S.hist.reduce((m,x)=>Math.max(m,x.d),0);
+    S.tab=p.id;EDH=null;RUNF=false;JUST={d:hd,n0,cyc:cicCompletas().length>ph0};save();render();scrollTo(0,0);if(typeof doneFx==="function")doneFx()}
   else if(a==="reset"){if(cfm(b,"Reiniciar este treino? O progresso de hoje será apagado.","Reiniciar")){delete S.cur[p.id];stopRest();save();render()}}
   else if(a==="export"){const u=URL.createObjectURL(new Blob([JSON.stringify({fmt:2,cat:CAT.ver,hist:catEncHist(S.hist),med:S.med||[],lim:S.lim||[],runs:S.runs||[],pause:S.pause||[],jk:S.jk||{},fichaH:S.fichaH||[],semana:S.semana||null,semTreino:S.semTreino||null,cicH:S.cicH||[],ficha:catEncFicha(S.ficha||{}),leit:S.leit||[],ativ:S.ativ||[],cicMeta:S.cicMeta||null},null,1)],{type:"application/json"})),l=document.createElement("a");
     l.href=u;l.download=bkName();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
@@ -2236,6 +2232,18 @@ function montVazia(id){if(!S.montV)return;S.ficha=Object.assign({},S.ficha||{});
 function montNovas(){if(!S.montV)return;var ch=false;semTreino().forEach(function(L){L.forEach(function(s){if(s.m!=="musc"||s.id==null)return;var k=fichaKey(s.v,s.id);
   if(!(S.ficha&&S.ficha[k])){S.ficha=Object.assign({},S.ficha||{});S.ficha[k]={ed:true,em:0,esp:[]};ch=true}})});if(ch){planRev++;PC={};save()}}
 
+
+/* ===== v34.27 — pontos que ainda dependiam da ficha original (treinos fixos A–D, "fase") passam a seguir o ciclo do Meu treino ===== */
+/* id de musculação de cada sessão do ciclo, na ordem do ciclo a partir da próxima */
+function cicIdsDesde(){var A=sesAtivas(),c=cicEstado(),k=Math.max(0,A.indexOf(c.prox));return A.slice(k).concat(A.slice(0,k)).map(function(i){return musDia(i)}).filter(function(id,j,a){return id!=null&&P(id)&&a.indexOf(id)===j})}
+/* id feito no ciclo atual */
+function cicIdFeito(id){var c=cicEstado();return sesAtivas().some(function(i){return c.feitas.has(i)&&musDia(i)===id})}
+/* próxima sessão do ciclo que trabalha o grupo (Evolução › "Próximo treino com …") */
+function nextWith(g){var L=cicIdsDesde(),has=function(id){var p=P(id);return p&&p.ex.some(function(e){return grpOf(e.n)===g})};
+  return L.find(function(id){return has(id)&&!cicIdFeito(id)})||L.find(has)||null}
+/* XP de um treino planejado: média das sessões de musculação do ciclo (equivalência mostrada na perda de nível) */
+function planXP(){var X=GCFG.xp,L=cicIdsDesde();if(!L.length)return 300;
+  return Math.round(avg(L.map(function(id){var p=P(id);return X.treino+X.serie*p.ex.reduce(function(a,e){return a+e.w[0]},0)+X.aquec*p.ex.reduce(function(a,e){return a+e.wu.length},0)}))/10)*10}
 
 /* ===== v34.25 — Meu treino em tela cheia =====
    Três níveis, como páginas do iOS: Meu treino (ciclo, dias por semana, volume semanal) → Sessão (grupos em ordem,
