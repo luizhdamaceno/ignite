@@ -2282,11 +2282,11 @@ function mpHdr(){var A=sesAtivas(),i=MTP.i;
 function mpFix(){var A=sesAtivas();if(MTP.l>=1&&A.indexOf(MTP.i)<0)MTP={l:0};
   if(MTP.l===2){var m=montSes(MTP.i);if(!m||!m.esp[MTP.j])MTP={l:1,i:MTP.i}}
   if(MTP.l===3&&!montSes(MTP.i))MTP={l:1,i:MTP.i}}
-function mpVai(l,i,j){MTP={l:l,i:i,j:j};MPX=null;MTA=null;MTR=null;render();try{window.scrollTo(0,0)}catch(_){}}
-function mpOpen(){if(S.tab!=="mt"){MTB=S.tab;MTP={l:0};MPD=false;MTO=null;MTA=null;MTR=null;S.tab="mt";render();try{window.scrollTo(0,0)}catch(_){}return}render()}
+function mpVai(l,i,j){MTP={l:l,i:i,j:j};MPX=null;MPC=false;MTA=null;MTR=null;render();try{window.scrollTo(0,0)}catch(_){}}
+function mpOpen(){if(S.tab!=="mt"){MTB=S.tab;MTP={l:0};MPN=null;MPD=false;MTO=null;MTA=null;MTR=null;S.tab="mt";render();try{window.scrollTo(0,0)}catch(_){}return}render()}
 meuOpen=function(){try{montNovas()}catch(_){}mpOpen()};
 /* entrou direto na sessão (botão "Editar sessão" do Treino): voltar da sessão sai para onde estava */
-function mpVolta(){if(MTP.l===2||MTP.l===3)mpVai(1,MTP.i);else if(MTP.l===1&&!MPD)mpVai(0);else{MPD=false;var t=MTB&&MTB!=="mt"?MTB:"pf";MTB=null;S.tab=t;save();render();try{window.scrollTo(0,0)}catch(_){}}}
+function mpVolta(){if(MTP.l===2||MTP.l===3){var nw=MPN!=null;mpVai(1,MTP.i);if(nw)setTimeout(function(){var e=document.querySelector(".mp-it.nw");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)}else if(MTP.l===1&&!MPD)mpVai(0);else{MPD=false;var t=MTB&&MTB!=="mt"?MTB:"pf";MTB=null;S.tab=t;save();render();try{window.scrollTo(0,0)}catch(_){}}}
 function mpHTML(){mpFix();var lk=mpLock(),h=MTP.l===0?mp0():MTP.l===1?mp1(MTP.i):MTP.l===2?mp2(MTP.i,MTP.j):mp3(MTP.i);
   return`<div class="mt mpg${lk?" mp-lk":""}">${lk?`<p class="mp-lkm">🔒 Treino em andamento · edição liberada ao encerrar</p>`:""}${h}</div>`}
 /* ---------- nível 0: Meu treino ---------- */
@@ -2345,7 +2345,8 @@ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.targe
   else if(a==="mpa"){MPG=null;mpVai(3,+b.dataset.i)}
   else if(a==="mpg"){MPG=b.dataset.v;render()}
   else if(a==="mpas"){var sp=catIx().sp[b.dataset.v],i=MTP.i;if(!sp)return;var r=montSet(i,function(L){if(L.some(function(x){return x.s===sp.id}))throw new Error("repetido");L.push(espCat(sp))});
-    if(r&&r.ok!==false){var m=montSes(i);MPN=m?m.esp.length-1:null;MTP={l:1,i:i};render();setTimeout(function(){var e=document.querySelector(".mp-it.nw");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)}}
+    /* v34.29: grupo inserido abre direto a personalização (valores do catálogo já preenchidos); ao voltar, fica destacado na sessão */
+    if(r&&r.ok!==false){var m=montSes(i);MPN=m?m.esp.length-1:null;if(MPN!=null)mpVai(2,i,MPN);else mpVai(1,i)}}
   else if(a==="mpp"){var v=b.dataset.v;mpEd(function(x){var t=[x.principal].concat(x.alts),sp=x.s&&catIx().sp[x.s],cat=sp?sp.ex.map(function(k){return catIx().ex[k].n}):[];t=t.concat(cat.filter(function(n){return t.indexOf(n)<0}));
     if(t.indexOf(v)<0)throw new Error("exercício");x.principal=v;x.fix=false;x.alts=t.filter(function(n){return n!==v}).slice(0,fLim().alts)})}
   else if(a==="mpn"){var d=+b.dataset.v;mpEd(function(x){x.trab=Object.assign({},x.trab,{series:Math.min(fLim().series,Math.max(1,x.trab.series+d))})})}
