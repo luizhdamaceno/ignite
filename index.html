@@ -192,7 +192,7 @@ function load(){let o;try{const raw=localStorage.getItem(K);o=JSON.parse(raw);/*
   try{if(o&&typeof o==="object")catDecObj(o)}catch(e){}
   if(o&&o.hz&&!Array.isArray(o.hist))o.hist=unpackH(o.hz);
   if(!o||typeof o!=="object"||Array.isArray(o))o={};
-  return{v:1,age:typeof o.age==="number"?o.age:null,med:Array.isArray(o.med)?o.med.filter(m=>m&&typeof m.d==="number"):[],exp:typeof o.exp==="number"?o.exp:null,mode:o.mode&&typeof o.mode==="object"&&!Array.isArray(o.mode)?o.mode:{},plan:o.plan&&typeof o.plan==="object"&&!Array.isArray(o.plan)?o.plan:{},tab:o.tab||null,ativ:ativLimpa(o.ativ),leit:leitLimpa(o.leit),ficha:fichaLimpa(o.ficha)||{},vAuto:typeof o.vAuto==="string"?o.vAuto:undefined,jk:o.jk&&typeof o.jk==="object"&&!Array.isArray(o.jk)?Object.fromEntries(Object.entries(o.jk).filter(([k,v])=>+k>0&&(v===0||v===1))):{},pause:Array.isArray(o.pause)?o.pause.filter(x=>typeof x==="number"):[],photo:typeof o.photo==="string"&&o.photo.startsWith("data:image")?o.photo:null,gseen:typeof o.gseen==="number"?o.gseen:0,flt:typeof o.flt==="number"?o.flt:0,fichaH:Array.isArray(o.fichaH)?o.fichaH.filter(x=>x&&typeof x.w==="number"&&Array.isArray(x.fix)).map(x=>Array.isArray(x.sem)&&x.sem.length===7?{...x,sem:"c"+Math.min(7,Math.max(1,x.sem.filter(v=>v==="t").length))}:x):[],semana:Array.isArray(o.semana)&&o.semana.length===7&&o.semana.every(x=>"tor".includes(x))?o.semana:undefined,semTreino:Array.isArray(o.semTreino)&&o.semTreino.length===7?o.semTreino:undefined,cicMeta:Number.isInteger(o.cicMeta)&&o.cicMeta>=1&&o.cicMeta<=7?o.cicMeta:undefined,cicAuto:o.cicAuto===1?1:undefined,montV:Number.isInteger(o.montV)?o.montV:undefined,montU:o.montU===1?1:undefined,diag:Array.isArray(o.diag)?o.diag.filter(x=>x&&typeof x.d==="number"&&typeof x.m==="string").slice(-80):undefined,pnSeen:typeof o.pnSeen==="number"?o.pnSeen:undefined,runs:Array.isArray(o.runs)?o.runs.filter(r=>r&&typeof r.d==="number"&&r.sec>0).map(r=>{const c={...r};if(!(Number.isInteger(c.k)&&c.k>=0&&c.k<=6))delete c.k;return c}):[],lim:Array.isArray(o.lim)?o.lim.filter(k=>typeof k==="string"):[],cur:o.cur&&typeof o.cur==="object"&&!Array.isArray(o.cur)?o.cur:{},hist:Array.isArray(o.hist)?o.hist:[]}}
+  return{v:1,age:typeof o.age==="number"?o.age:null,med:Array.isArray(o.med)?o.med.filter(m=>m&&typeof m.d==="number"):[],exp:typeof o.exp==="number"?o.exp:null,mode:o.mode&&typeof o.mode==="object"&&!Array.isArray(o.mode)?o.mode:{},plan:o.plan&&typeof o.plan==="object"&&!Array.isArray(o.plan)?o.plan:{},tab:o.tab||null,ativ:ativLimpa(o.ativ),leit:leitLimpa(o.leit),ficha:fichaLimpa(o.ficha)||{},vAuto:typeof o.vAuto==="string"?o.vAuto:undefined,jk:o.jk&&typeof o.jk==="object"&&!Array.isArray(o.jk)?Object.fromEntries(Object.entries(o.jk).filter(([k,v])=>+k>0&&(v===0||v===1))):{},pause:Array.isArray(o.pause)?o.pause.filter(x=>typeof x==="number"):[],photo:typeof o.photo==="string"&&o.photo.startsWith("data:image")?o.photo:null,gseen:typeof o.gseen==="number"?o.gseen:0,flt:typeof o.flt==="number"?o.flt:0,fichaH:Array.isArray(o.fichaH)?o.fichaH.filter(x=>x&&typeof x.w==="number"&&Array.isArray(x.fix)).map(x=>Array.isArray(x.sem)&&x.sem.length===7?{...x,sem:"c"+Math.min(7,Math.max(1,x.sem.filter(v=>v==="t").length))}:x):[],semana:Array.isArray(o.semana)&&o.semana.length===7&&o.semana.every(x=>"tor".includes(x))?o.semana:undefined,semTreino:Array.isArray(o.semTreino)&&o.semTreino.length===7?o.semTreino:undefined,cicMeta:Number.isInteger(o.cicMeta)&&o.cicMeta>=1&&o.cicMeta<=7?o.cicMeta:undefined,cicAuto:o.cicAuto===1?1:undefined,montV:Number.isInteger(o.montV)?o.montV:undefined,montU:o.montU===1?1:undefined,cicH:cicHLimpa(o.cicH),diag:Array.isArray(o.diag)?o.diag.filter(x=>x&&typeof x.d==="number"&&typeof x.m==="string").slice(-80):undefined,pnSeen:typeof o.pnSeen==="number"?o.pnSeen:undefined,runs:Array.isArray(o.runs)?o.runs.filter(r=>r&&typeof r.d==="number"&&r.sec>0).map(r=>{const c={...r};if(!(Number.isInteger(c.k)&&c.k>=0&&c.k<=6))delete c.k;return c}):[],lim:Array.isArray(o.lim)?o.lim.filter(k=>typeof k==="string"):[],cur:o.cur&&typeof o.cur==="object"&&!Array.isArray(o.cur)?o.cur:{},hist:Array.isArray(o.hist)?o.hist:[]}}
 let hzC=null,hzK="";
 function save(){const{hist,...rest}=S,key=hist.length+"|"+(hist[0]?.d||0)+"|"+histRev;
   if(key!==hzK||!hzC){hzC=JSON.stringify(catPack(hist));hzK=key}
@@ -524,14 +524,14 @@ function liveXP(id){const p=P(id),s=S.cur[id];if(!p||!s||!s.t0)return 0;
     return atrLiveEx(id).tot}
   const X=GCFG.xp;let w=0,a=0;
   p.ex.forEach((e,i)=>steps(e).forEach((x,j)=>{if(j<(s.done[i]||0)){if(x.t==="w")w++;else a++}}));return X.serie*Math.min(X.serieMax,w)+X.aquec*Math.min(X.serieMax,a)}
-function game(){fichaSnap();const key=JSON.stringify(S.pause||[])+"|"+JSON.stringify(S.fichaH||[])+"|"+Object.entries(S.cur||{}).map(([k,c])=>k+":"+JSON.stringify(c&&c.done||{})).join()+"|"+histRev+"|"+S.hist.length+"|"+(S.hist[0]?.d||0)+"|"+(S.leit||[]).length+"|"+(S.ativ||[]).map(a=>a.id).join()+"|"+(S.runs||[]).length+"|"+((S.runs||[])[0]?.d||0)+"|"+d0(Date.now());
-  if(GM&&GMK===key)return GM;GMK=key;
+function game(){fichaSnap();try{if(cicHRec())save()}catch(_){}const key=JSON.stringify(S.pause||[])+"|"+JSON.stringify(S.fichaH||[])+"|"+Object.entries(S.cur||{}).map(([k,c])=>k+":"+JSON.stringify(c&&c.done||{})).join()+"|"+histRev+"|"+S.hist.length+"|"+(S.hist[0]?.d||0)+"|"+(S.leit||[]).length+"|"+(S.ativ||[]).map(a=>a.id).join()+"|"+(S.runs||[]).length+"|"+((S.runs||[])[0]?.d||0)+"|"+d0(Date.now());
+  const key2=key+"|"+JSON.stringify(S.semTreino||[]);if(GM&&GMK===key2)return GM;GMK=key2;
   const X=GCFG.xp,ev=[],add=(id,d,xp,t,l,ic)=>ev.push({id,d,xp,t,l,ic});
   const H=S.hist.filter(h=>(h.sets||[]).length).slice().sort((a,b)=>a.d-b.d);
   const R=(S.runs||[]).slice().sort((a,b)=>a.d-b.d);
   /* fatos em ordem cronológica */
   const best={},lastTop={},prEx=new Set(),wkFix={},wkN={},wkVol={},wkLd={},wkRun={},mTr={},mPr={};
-  const cnt={tr:0,sk:0,ld:0,pr:0,prx:0,cy:0,vol:0,wk4:0,back:0,run:0,km:0};let phDone=new Set(),phKey="",lastAct=null,wkStreak=0,lastFullWk=null;
+  const cnt={tr:0,sk:0,ld:0,pr:0,prx:0,cy:0,vol:0,wk4:0,back:0,run:0,km:0};const cyD=new Map(cicCompletas().map(c=>[c.d,c.n])),cyF=new Set();let lastAct=null,wkStreak=0,lastFullWk=null;
   const facts=[...H.map(h=>({d:h.d,h})),...R.map(r=>({d:r.d,r})),...(S.ativ||[]).map(a=>({d:a.d,a}))].sort((a,b)=>a.d-b.d);
   const conqAt={};const chk=d=>GCFG.conq.forEach(c=>{if(!conqAt[c.id]&&cnt[c.k]>=c.a){conqAt[c.id]=d;add("cq:"+c.id,d,c.xp,"cq",`Conquista: ${c.t}`,c.ic)}});
   const wkDone={},trDay=new Set(),cDay={},F0=facts.length?facts[0].d:null;
@@ -551,10 +551,8 @@ function game(){fichaSnap();const key=JSON.stringify(S.pause||[])+"|"+JSON.strin
         best[k]=Math.max(best[k]||0,o.e);lastTop[k]=Math.max(o.kg||0,0)});
       /* meta semanal: qualquer treino registrado conta (mesmo de uma ficha antiga que não existe mais) */
       if(ws.length||h.sets.length)marca(d);
-      /* ciclo: avaliado pela ficha vigente na data do treino; se a ficha mudou, o ciclo recomeça */
-      const fx=fixAt(d),fk=fx.join(",");if(fk!==phKey){phKey=fk;phDone=new Set()}
-      if(id!=null&&fx.includes(id)){phDone.add(id);(wkFix[w]=wkFix[w]||new Set()).add(id);
-        if(fx.every(x=>phDone.has(x))){phDone=new Set();cnt.cy++;add("cy:"+d,d,X.ciclo,"cy",`Ciclo completo (${cycLbl(fx)})`,"🔁")}}
+      /* treinos fixos da semana (ficha vigente na data) — usado na tela da semana */
+      const fx=fixAt(d);if(id!=null&&fx.includes(id))(wkFix[w]=wkFix[w]||new Set()).add(id);
       /* missão semanal de consistência: concluída no 4º treino fixo da semana */
       if(wkLd[w]===1){wkLd[w]=2;const mi=GCFG.semanais[1];add("ms:ld:"+w,d,mi.xp,"ms",`Missão: ${mi.t}`,mi.ic)}
       /* semana de volume recorde (precisa de 2 semanas anteriores) */
@@ -563,6 +561,8 @@ function game(){fichaSnap();const key=JSON.stringify(S.pause||[])+"|"+JSON.strin
     else if(f.a){marca(d)}
     else{const r=f.r;add("run:"+d,d,X.corrida+Math.round(X.km*(r.km||0)),"run",`Corrida ${RT[r.t]?RT[r.t].toLowerCase():""}`.trim(),"🏃");cnt.run++;cnt.km+=r.km||0;marca(d);
       if(!wkRun[w]){wkRun[w]=1;const mi=GCFG.semanais[2];add("ms:rn:"+w,d,mi.xp,"ms",`Missão: ${mi.t}`,mi.ic)}}
+    /* v34.26: ciclo completo = todas as sessões do ciclo do Meu treino feitas (qualquer modalidade), a mesma regra de Feita/Próxima (cicEstado) */
+    if(cyD.has(d)&&!cyF.has(d)){cyF.add(d);cnt.cy++;add("cy:"+d,d,X.ciclo,"cy",`Ciclo completo (${ROM.slice(0,cyD.get(d)).join(", ")})`,"🔁")}
     /* missão semanal de consistência: concluída quando os dias ativos da semana chegam à meta */
     if((wkN[w]||0)>=metaAt(d)&&!wkDone[w]){wkDone[w]=1;const mi=GCFG.semanais[0];add("ms:wk:"+w,d,misXP(mi.xp,metaAt(d)),"ms",`Missão: ${mi.t}`,mi.ic);
       wkStreak=lastFullWk!=null&&addW(lastFullWk,1)===w?wkStreak+1:1;lastFullWk=w;cnt.wk4=Math.max(cnt.wk4,wkStreak)}
@@ -680,7 +680,16 @@ function streak(now=Date.now()){const W=stWalk(now),days=[];
   return{n:W.n,best:W.best,st:W.st,jk:!W.used.has(W.mk(W.today))||!!(W.pend&&W.pend.m===W.mk(W.today)),days,pend:W.pend}}
 
 /* rótulo do ciclo a partir dos treinos fixos da ficha (hoje "A–D") */
-function cycLbl(fx=FIX){return fx.filter(id=>P(id)).map(id=>typeof DN==="function"?DN(id):id).join(", ")}
+function cycLbl(){const A=sesAtivas();return A.map((_,k)=>ROM[k]).join(", ")}
+/* v34.26 — composição do ciclo ao longo do tempo (S.cicH = [{d, A:[lugares das sessões]}]): mudar o ciclo nunca muda o passado.
+   A 1ª entrada (d 0) vale para todo o histórico anterior; cada mudança entra com a hora em que aconteceu. */
+function cicHLimpa(H){return Array.isArray(H)?H.filter(x=>x&&typeof x.d==="number"&&Array.isArray(x.A)&&x.A.length&&x.A.every(i=>Number.isInteger(i)&&i>=0&&i<7)).map(x=>({d:x.d,A:x.A.slice()})).sort((a,b)=>a.d-b.d).slice(-200):undefined}
+function cicHRec(){const A=sesAtivas();if(!A.length)return false;const H=Array.isArray(S.cicH)?S.cicH:[],L=H[H.length-1];
+  if(!L){S.cicH=[{d:0,A}];return true}if(L.A.join()!==A.join()){H.push({d:Date.now(),A});S.cicH=H;return true}return false}
+function cicAAt(t){let A=null;for(const x of (S.cicH||[])){if(x.d<=t)A=x.A;else break}return A||sesAtivas()}
+/* ciclos fechados: percorre o registro das sessões (cicLog) como o cicEstado, com o ciclo vigente em cada data */
+function cicCompletas(){const out=[];let done=new Set();
+  cicLog().forEach(x=>{const A=cicAAt(x.d);if(!A.length)return;done.add(x.k);if(A.every(i=>done.has(i))){out.push({d:x.d,n:A.length});done=new Set()}});return out}
 
 /* ---------- histórico de fichas ----------
    A ficha (quais treinos são fixos) pode mudar — no futuro o próprio usuário vai definir treinos e descansos no app.
@@ -1463,7 +1472,7 @@ function diaDe(id){if(id==null)return null;if(DIA!=null&&musDia(DIA)===id)return
 const ROM=["I","II","III","IV","V","VI","VII"];
 function sesNum(i){const L=semTreino();let k=0;for(const d of SEMO){const on=L[d]&&L[d].length>0;if(on)k++;if(d===i)return on?k:null}return null}
 function TN(id){const i=diaDe(id),k=i!=null?sesNum(i):null;return k?`Sessão ${ROM[k-1]}`:"Sessão extra"}
-function DN(id){const i=diaDe(id),k=i!=null?sesNum(i):null;return k?ROM[k-1]:"Extra"}
+
 function TNh(nm){const id=pidOf(nm);return id!=null?TN(id)+(/\(60 min\)/.test(nm)?" · curta":" · longa"):String(nm).replace(/\s*\(.*?\)/g,"")}
 /* 01/12 CICLO PURO: as "abas de dia" passam a ser as sessões ativas (I…N). O índice interno continua sendo o "lugar" da sessão
    (0–6, herdado dos dias da semana), mas não tem mais relação com o calendário: a sessão é feita em qualquer dia, em rotação. */
@@ -1873,7 +1882,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
     const ph0=phase().n,n0=streak().n;archive(p,s);stopRest();const hd=S.hist.reduce((m,x)=>Math.max(m,x.d),0);
     S.tab=p.id;EDH=null;RUNF=false;JUST={d:hd,n0,cyc:phase().n>ph0};save();render();scrollTo(0,0);if(typeof doneFx==="function")doneFx()}
   else if(a==="reset"){if(cfm(b,"Reiniciar este treino? O progresso de hoje será apagado.","Reiniciar")){delete S.cur[p.id];stopRest();save();render()}}
-  else if(a==="export"){const u=URL.createObjectURL(new Blob([JSON.stringify({fmt:2,cat:CAT.ver,hist:catEncHist(S.hist),med:S.med||[],lim:S.lim||[],runs:S.runs||[],pause:S.pause||[],jk:S.jk||{},fichaH:S.fichaH||[],semana:S.semana||null,semTreino:S.semTreino||null,ficha:catEncFicha(S.ficha||{}),leit:S.leit||[],ativ:S.ativ||[],cicMeta:S.cicMeta||null},null,1)],{type:"application/json"})),l=document.createElement("a");
+  else if(a==="export"){const u=URL.createObjectURL(new Blob([JSON.stringify({fmt:2,cat:CAT.ver,hist:catEncHist(S.hist),med:S.med||[],lim:S.lim||[],runs:S.runs||[],pause:S.pause||[],jk:S.jk||{},fichaH:S.fichaH||[],semana:S.semana||null,semTreino:S.semTreino||null,cicH:S.cicH||[],ficha:catEncFicha(S.ficha||{}),leit:S.leit||[],ativ:S.ativ||[],cicMeta:S.cicMeta||null},null,1)],{type:"application/json"})),l=document.createElement("a");
     l.href=u;l.download=bkName();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
     S.exp=Date.now();save();if(S.tab==="h")render();toast("Backup exportado")}
   else if(a==="import")$("#imp").click();
@@ -1906,7 +1915,7 @@ $("#imp").addEventListener("change",async e=>{const f=e.target.files[0];e.target
     const seen=new Set(S.hist.map(h=>h.d+h.p));o.hist.forEach(h=>{if(h&&Array.isArray(h.sets)&&!seen.has(h.d+h.p))S.hist.push(h)});
     
     if(Array.isArray(o.med)){const have=new Set((S.med||[]).map(m=>day(m.d)));S.med=[...(S.med||[]),...o.med.filter(m=>m&&typeof m.d==="number"&&!have.has(day(m.d)))].sort((a,b)=>b.d-a.d)}
-    if(Array.isArray(o.semana)&&o.semana.length===7&&o.semana.every(x=>"tor".includes(x))&&!S.semana)S.semana=o.semana;if(Array.isArray(o.semTreino)&&o.semTreino.length===7&&(!S.semTreino||S.cicAuto))S.semTreino=o.semTreino;if(S.cicAuto||!S.cicMeta){if(Number.isInteger(o.cicMeta)&&o.cicMeta>=1&&o.cicMeta<=7)S.cicMeta=o.cicMeta;else delete S.cicMeta;delete S.cicAuto}if(typeof CICK!=="undefined")CICK=null;if(Array.isArray(o.leit))S.leit=leitLimpa([...(S.leit||[]),...o.leit]);if(Array.isArray(o.ativ))S.ativ=ativLimpa([...(S.ativ||[]),...o.ativ]);{const fx=fichaLimpa(o.ficha);if(fx)Object.entries(fx).forEach(([k,v])=>{/* v34.25: sessão criada pelo app (em 0) cede para a do backup */if(!(S.ficha&&k in S.ficha)||!(+S.ficha[k].em)&&(+v.em||v.esp.length)){S.ficha={...(S.ficha||{}),[k]:v};planRev++;PC={}}})}if(Array.isArray(o.fichaH)&&o.fichaH.length){const M=new Map((S.fichaH||[]).map(x=>[x.w,x]));o.fichaH.forEach(x=>{if(x&&typeof x.w==="number"&&Array.isArray(x.fix)&&!M.has(x.w))M.set(x.w,x)});S.fichaH=[...M.values()].sort((a,b)=>a.w-b.w)}if(o.jk&&typeof o.jk==="object"&&!Array.isArray(o.jk))Object.entries(o.jk).forEach(([k,v])=>{if(+k>0&&(v===0||v===1)&&!(S.jk&&k in S.jk))S.jk={...(S.jk||{}),[k]:v}});if(Array.isArray(o.pause))S.pause=[...new Set([...(S.pause||[]),...o.pause.filter(x=>typeof x==="number")])];if(Array.isArray(o.lim))S.lim=[...new Set([...(S.lim||[]),...o.lim.filter(k=>typeof k==="string")])];
+    if(Array.isArray(o.semana)&&o.semana.length===7&&o.semana.every(x=>"tor".includes(x))&&!S.semana)S.semana=o.semana;if(Array.isArray(o.semTreino)&&o.semTreino.length===7&&(!S.semTreino||S.cicAuto)){S.semTreino=o.semTreino;const ch_=cicHLimpa(o.cicH);if(ch_&&ch_.length)S.cicH=ch_}if(S.cicAuto||!S.cicMeta){if(Number.isInteger(o.cicMeta)&&o.cicMeta>=1&&o.cicMeta<=7)S.cicMeta=o.cicMeta;else delete S.cicMeta;delete S.cicAuto}if(typeof CICK!=="undefined")CICK=null;if(Array.isArray(o.leit))S.leit=leitLimpa([...(S.leit||[]),...o.leit]);if(Array.isArray(o.ativ))S.ativ=ativLimpa([...(S.ativ||[]),...o.ativ]);{const fx=fichaLimpa(o.ficha);if(fx)Object.entries(fx).forEach(([k,v])=>{/* v34.25: sessão criada pelo app (em 0) cede para a do backup */if(!(S.ficha&&k in S.ficha)||!(+S.ficha[k].em)&&(+v.em||v.esp.length)){S.ficha={...(S.ficha||{}),[k]:v};planRev++;PC={}}})}if(Array.isArray(o.fichaH)&&o.fichaH.length){const M=new Map((S.fichaH||[]).map(x=>[x.w,x]));o.fichaH.forEach(x=>{if(x&&typeof x.w==="number"&&Array.isArray(x.fix)&&!M.has(x.w))M.set(x.w,x)});S.fichaH=[...M.values()].sort((a,b)=>a.w-b.w)}if(o.jk&&typeof o.jk==="object"&&!Array.isArray(o.jk))Object.entries(o.jk).forEach(([k,v])=>{if(+k>0&&(v===0||v===1)&&!(S.jk&&k in S.jk))S.jk={...(S.jk||{}),[k]:v}});if(Array.isArray(o.pause))S.pause=[...new Set([...(S.pause||[]),...o.pause.filter(x=>typeof x==="number")])];if(Array.isArray(o.lim))S.lim=[...new Set([...(S.lim||[]),...o.lim.filter(k=>typeof k==="string")])];
     if(Array.isArray(o.runs)){const hv=new Set((S.runs||[]).map(r=>r.d));S.runs=[...(S.runs||[]),...o.runs.filter(r=>r&&typeof r.d==="number"&&r.sec>0&&!hv.has(r.d))].sort((a,b)=>b.d-a.d)}
     migrate();try{montNorm();S.montV=0;montMig();S.montU=0;montUmaV()}catch(_){}S.hist.sort((a,b)=>b.d-a.d);save();render();toast("Backup importado")}
   catch(x){toast("Arquivo inválido. Use um backup exportado por esta ficha.")}});
