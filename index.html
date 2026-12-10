@@ -2418,6 +2418,14 @@ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.targe
   document.addEventListener("pointercancel",function(ev){if(D&&ev.pointerId===D.id)fim(false)});
 })();
 ["mpa","mpas","mpp","mpn","mpr","mprp","mprc","mpd","mpw","mpwa","mpwx","mpwi","mpx"].forEach(function(k){MT_LOCK[k]=1});
+/* v34.32: sair do grupo pelo rodapé (Treino, Evolução, Perfil, logo) com mudança não salva também pede confirmação:
+   1º toque avisa; 2º toque no mesmo botão sai e descarta */
+var MPRV=null;
+window.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("#hdr [data-act=tab]");if(!b)return;
+  if(S.tab!=="mt"||MTP.l!==2||!mpSujo()){MPRV=null;return}
+  var v=b.dataset.v||"";if(MPRV===v){MPRV=null;MPDR=null;MPDC=0;return}
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();MPRV=v;try{vibe(20)}catch(_){}
+  mpAviso("Alterações não salvas · toque de novo para sair sem salvar");setTimeout(function(){if(MPRV===v)MPRV=null},6000)},true);
 
 /* ===== v34.30 (Grupo 9, aprovado em 09–10/12): tipos de série — carga, peso do corpo, assistência e tempo =====
    O tipo vem do catálogo (ex.med): ausente = carga · "pc" peso do corpo (+ Peso opcional) · "as" peso do corpo com assistência
