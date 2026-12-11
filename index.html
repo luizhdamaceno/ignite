@@ -1604,13 +1604,14 @@ function indDe(y){try{var b=y.v?vSplit(y.v).b:"",e=b&&catExN(b);
 const MLBL={"Pescoço":"Pescoço","Serrátil":"Serrátil anterior","Oblíquos":"Oblíquos","Braquial":"Braquial","Antebraços":"Antebraços","Abdutores":"Abdutores (glúteo médio)","Adutores":"Adutores","Tibial":"Tibial anterior","Manguito":"Manguito rotador","Lombar":"Lombar (eretores da espinha)","Glúteos":"Glúteos"};
 let DIRG=new Set(GRP.map(([,g])=>g));
 /* volume indireto por músculo e semana (séries equivalentes) */
-function indData(E){const{W,N}=E,L=N-2,V={},SRC={};
+function indData(E){const{W,N}=E,L=N-2,V={},SRC={},DY={};
   S.hist.forEach(h=>{const i=W.indexOf(wkOf(h.d));if(i<0)return;(h.sets||[]).forEach(y=>{if(y.a)return;const r=indDe(y);if(!r)return;
-    Object.entries(r[1]).forEach(([m,f])=>{(V[m]=V[m]||W.map(()=>0))[i]+=f;if(i>=L-3&&i<=L){const s=SRC[m]=SRC[m]||{};const k=short(y.n);s[k]=s[k]||{n:0,f};s[k].n++}})})});
+    Object.entries(r[1]).forEach(([m,f])=>{(V[m]=V[m]||W.map(()=>0))[i]+=f;((DY[m]=DY[m]||W.map(()=>({})))[i])[new Date(h.d).toDateString()]=1;if(i>=L-3&&i<=L){const s=SRC[m]=SRC[m]||{};const k=(y.v&&vSplit(y.v).b)||short(y.n);s[k]=s[k]||{n:0,f};s[k].n++}})})});
   const R={};Object.keys(V).forEach(m=>{const a=V[m],base=[a[L-1],a[L-2],a[L-3]].filter((_,j)=>W[L-1-j]>=E.first);const b=base.length?base.reduce((x,y)=>x+y,0)/base.length:null;
-    R[m]={avg:(a[L]+a[L-1]+a[L-2]+a[L-3])/4,tr:b?a[L]/b-1:(a[L]?null:undefined),src:SRC[m]||{},w:a}});return R}
+    const bj=[L-1,L-2,L-3].filter(j=>W[j]>=E.first),bd=bj.length?bj.reduce((s,j)=>s+Object.keys(DY[m][j]).length,0)/bj.length:0,nw=[L,L-1,L-2,L-3].filter(j=>W[j]>=E.first).length||1;
+     R[m]={avg:(a[L]+a[L-1]+a[L-2]+a[L-3])/nw,nw,z:Math.max(.2,bd?1/bd:1),tr:b?a[L]/b-1:(a[L]?null:undefined),src:SRC[m]||{},w:a}});return R}
 let IDX=null;
-function mSt(g,E,fg){if(DIRG.has(g))return bodySt(g,E,fg);const d=IDX[g];if(!d||!d.w.some(v=>v>0))return"nw";const v=d.tr;if(v===undefined||v===null)return"nd";const r=rp(v);return r>0?"up":r<0?"dn":"eq"}
+function mSt(g,E,fg){if(DIRG.has(g))return bodySt(g,E,fg);const d=IDX[g];if(!d||!d.w.some(v=>v>0))return"nw";const v=zz(d.tr,d.z);if(v===undefined||v===null)return"nd";const r=rp(v);return r>0?"up":r<0?"dn":"eq"}
 const BST={fz:"Fadiga",dn:"Em queda",up:"Subindo",eq:"Estável",nd:"Sem dados",nw:"Não trabalhado"};
 function bodySt(g,E,fg){const o=E.G[g];if(!o)return"nd";if(fg&&fg.groups.includes(g))return"fz";const v=zz(o.trS,o.zS);if(v===undefined)return"nd";if(v===null)return"up";const r=rp(v);return r>0?"up":r<0?"dn":"eq"}
 function indRel(g){const d=IDX&&IDX[g];if(!d||!d.avg)return"";return`<p class="mrel">Volume indireto: <b>+${nf(d.avg)} séries equivalentes/semana</b> de ${Object.keys(d.src).map(esc).join(", ")}</p>`}
@@ -1626,8 +1627,8 @@ function showM(g){const p=$("#bmi");if(!p)return;
       ${fz?`<p class="bmf2">⚠️ Fadiga: carga em queda há 2 semanas. Considere uma semana leve.</p>`:""}${indRel(g)}${medRel(g)}
       <button class="lk" data-act="bgo" data-g="${esc(g)}">Ver gráficos e histórico ↓</button>`}
     else if(!d||!d.w.some(v=>v>0))h+=`<p>Não é trabalhado pelo plano atual, nem direta nem indiretamente.</p>`;
-    else h+=`<p>Trabalho indireto: <b>~${nf(d.avg)} séries equivalentes por semana</b> (média das últimas 4 semanas completas).</p><span class="ch ${tcls(d.tr)}">Volume ${arr(d.tr)} ${pct(d.tr)}</span>
-        <p class="bms">De onde vem (últimas 4 semanas): ${Object.entries(d.src).map(([k,v])=>`${esc(k)} ${v.n} séries × ${String(v.f).replace(".",",")}`).join(" · ")||"—"}</p>`;
+    else h+=`<p>Trabalho indireto: <b>~${nf(d.avg)} séries equivalentes por semana</b> (${d.nw>1?`média das últimas ${d.nw} semanas completas`:"última semana completa"}).</p><span class="ch ${tcls(zz(d.tr,d.z))}">Volume ${arr(zz(d.tr,d.z))} ${pz(d.tr,d.z)}</span>
+        <p class="bms">De onde vem (${d.nw>1?`últimas ${d.nw} semanas`:"última semana"}): ${Object.entries(d.src).map(([k,v])=>`${esc(k)} ${v.n} séries × ${String(v.f).replace(".",",")}`).join(" · ")||"—"}</p>`;
     if(!DIRG.has(g))h+=medRel(g);
     if(!DIRG.has(g)&&d&&d.w.some(v=>v>0)&&cardOf(g))h+=`<button class="lk" data-act="bgo" data-g="${esc(g)}">Ver gráficos e histórico ↓</button>`;
     {const nw=DIRG.has(g)?nextWith(g):null;if(nw)h+=`<button class="lk bnx" data-act="tab" data-v="${nw}">Próximo treino com ${esc(g)}: ${esc(TN(nw))} →</button>`}
@@ -1653,7 +1654,7 @@ function bodyHTML(E,fg){IDX=indData(E);BSE={E,fg};
   return`<div class="card bmap"><div class="bmf">${one("front","Frente")}${one("back","Costas")}</div>
   <div id="bmi" class="bmi" hidden></div></div>`}
 let FLT=null;
-function applyFlt(){const gs=FLT&&BSE?GRP.map(([,g])=>g).filter(g=>DIRG.has(g)&&bodySt(g,BSE.E,BSE.fg)===FLT):[];
+function applyFlt(){const gs=FLT&&BSE?GRP.map(([,g])=>g).filter(g=>mSt(g,BSE.E,BSE.fg)===FLT):[];
   document.querySelectorAll(".bmg").forEach(x=>x.classList.toggle("foff",!!FLT&&!gs.includes(x.dataset.g)));
   document.querySelectorAll(".evs2 .sv").forEach(x=>{const on=x.dataset.v===FLT;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
   const r=$("#sfn");if(!r)return;r.hidden=!gs.length;r.innerHTML=gs.map(g=>`<button class="ch lgp p-${FLT}" data-act="bg" data-g="${esc(g)}">${esc(g)}</button>`).join("")}
@@ -1665,7 +1666,7 @@ function evoHTML0(){FLT=null;const hist=S.hist,N=8,E=evoData(hist,N),{W,G}=E,XS=
   let h=`<div class="hd"><div><div class="eb">Volume, frequência e carga</div><h2>Evolução</h2></div><span class="sm">${N} semanas</span></div>`;
   const fg=fatigue();
   {const totNow=GRP.reduce((a,[,g])=>a+G[g].nowSets,0),totMeta=GRP.reduce((a,[,g])=>a+G[g].meta.sets,0),cnt={up:0,eq:0,dn:0,fz:0};
-   GRP.forEach(([,g])=>{if(!DIRG.has(g))return;const s=bodySt(g,E,fg);if(s in cnt)cnt[s]++});
+   IDX=indData(E);GRP.forEach(([,g])=>{const s=mSt(g,E,fg);if(s in cnt)cnt[s]++});
    h+=`<div class="card evs2"><div class="evst">${[["up","Subindo"],["eq","Estável"],["dn","Em queda"],["fz","Fadiga"]].map(([k,l])=>`<button class="sv c-${k}" data-act="sflt" data-v="${k}" aria-pressed="false"><b>${cnt[k]}</b><span>${l}</span></button>`).join("")}</div><div id="sfn" class="chips sfn" hidden></div></div>`}
   const totNow=GRP.reduce((a,[,g])=>a+G[g].nowSets,0),totMeta=GRP.reduce((a,[,g])=>a+G[g].meta.sets,0);
   h+=bodyHTML(E,fg);
