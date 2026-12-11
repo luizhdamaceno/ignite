@@ -99,10 +99,10 @@ function catEncHist(H){return(H||[]).map(function(h){var o={d:h.d};catEncP(h.p,o
     z.kg=y.kg??null;z.reps=y.reps??null;if(!y.a)z.rir=y.rir??null;return z});
   if(h.dur)o.dur=h.dur;if(Number.isInteger(h.k))o.k=h.k;if(h.fx)o.fx=1;
   if(h.nt){o.nt={};Object.keys(h.nt).forEach(function(n){o.nt[catEncN(n,null,h.sets)]=h.nt[n]})}return o})}
-function catDecHist(H){return(H||[]).filter(function(h){return h&&typeof h.d==="number"&&Array.isArray(h.sets)}).map(function(h){var o={d:h.d,p:catDecP(h)};
-  o.sets=h.sets.map(function(z){var y={n:catDecN(z.s),k:z.k};var v=catDecV(z.e,z.c);if(v)y.v=v;if(z.a)y.a=1;y.kg=z.kg??null;y.reps=z.reps??null;if(!z.a)y.rir=z.rir??null;return y});
+function catDecHist(H){return(H||[]).filter(function(h){return h&&typeof h.d==="number"&&Array.isArray(h.sets)}).map(function(h){try{var o={d:h.d,p:catDecP(h)};
+  o.sets=h.sets.filter(function(z){return z&&typeof z==="object"&&!Array.isArray(z)}).map(function(z){var y={n:catDecN(z.s),k:z.k};var v=catDecV(z.e,z.c);if(v)y.v=v;if(z.a)y.a=1;y.kg=z.kg??null;y.reps=z.reps??null;if(!z.a)y.rir=z.rir??null;return y});
   if(h.dur)o.dur=h.dur;if(Number.isInteger(h.k))o.k=h.k;if(h.fx)o.fx=1;
-  if(h.nt){o.nt={};Object.keys(h.nt).forEach(function(s){o.nt[catDecN(s)]=h.nt[s]})}return o})}
+  if(h.nt&&typeof h.nt==="object"){o.nt={};Object.keys(h.nt).forEach(function(s){o.nt[catDecN(s)]=h.nt[s]})}return o}catch(_){return null}}).filter(Boolean)}/* v34.39: um registro ou série ilegível sai sozinho (antes derrubava o histórico inteiro) */
 /* histórico no aparelho: compacto (dicionário de ids + cada série vira uma lista) */
 function catPack(H){var E=catEncHist(H),S2=[],E2=[],si={},ei={},ix=function(m,a,x){return x in m?m[x]:(a.push(x),m[x]=a.length-1)},C=CAT.cargas;
   return{f:2,cat:CAT.ver,S:S2,E:E2,H:E.map(function(h){var o={d:h.d};if(h.pn!=null)o.pn=h.pn;else{o.ses=h.ses;o.ver=h.ver}
@@ -110,16 +110,16 @@ function catPack(H){var E=catEncHist(H),S2=[],E2=[],si={},ei={},ix=function(m,a,
       while(r.length>2&&(r[r.length-1]===null||r[r.length-1]===0&&r.length>=7))r.pop();return r});
     if(h.dur)o.dur=h.dur;if(h.nt)o.nt=h.nt;if(h.fx)o.fx=1;if(Number.isInteger(h.k))o.k=h.k;return o})}}
 function catUnpack(z){if(!z||!Array.isArray(z.H))return[];var S2=z.S||[],E2=z.E||[],C=CAT.cargas;
-  return catDecHist(z.H.map(function(h){var o={d:h.d,sets:(h.z||[]).map(function(r){var y={s:S2[r[0]],k:r[1]};if(r[2]!=null&&r[2]>=0)y.e=E2[r[2]];
+  return catDecHist(z.H.map(function(h){if(!h||typeof h!=="object")return null;try{var o={d:h.d,sets:(Array.isArray(h.z)?h.z:[]).filter(Array.isArray).map(function(r){var y={s:S2[r[0]],k:r[1]};if(r[2]!=null&&r[2]>=0)y.e=E2[r[2]];
       if(r[7])y.c=C[r[7]-1];if(r[6])y.a=1;y.kg=r[3]??null;y.reps=r[4]??null;if(!y.a)y.rir=r[5]??null;return y})};
-    if(h.pn!=null)o.pn=h.pn;else{o.ses=h.ses;o.ver=h.ver}if(h.dur)o.dur=h.dur;if(h.nt)o.nt=h.nt;if(h.fx)o.fx=1;if(Number.isInteger(h.k))o.k=h.k;return o}))}
+    if(h.pn!=null)o.pn=h.pn;else{o.ses=h.ses;o.ver=h.ver}if(h.dur)o.dur=h.dur;if(h.nt)o.nt=h.nt;if(h.fx)o.fx=1;if(Number.isInteger(h.k))o.k=h.k;return o}catch(_){return null}}))}
 /* ficha editada (Meu treino): espaço e exercícios por id; grupo/região/séries continuam como estão */
 function catEncFicha(f){if(!f||typeof f!=="object")return f;var r={};Object.keys(f).forEach(function(k){var v=f[k];
-  r[k]=v&&Array.isArray(v.esp)?Object.assign({},v,{esp:v.esp.map(function(x){var o=Object.assign({},x),ep=catEncV(x.principal);o.n=catEncN(x.n,ep&&ep.e);
-    if(x.principal)o.principal=ep.e;if(Array.isArray(x.alts))o.alts=x.alts.map(function(a){return catEncV(a).e});return o})}):v});return r}
+  r[k]=v&&Array.isArray(v.esp)?Object.assign({},v,{esp:v.esp.map(function(x){if(!x||typeof x!=="object")return x;try{var o=Object.assign({},x),ep=catEncV(x.principal);o.n=catEncN(x.n,ep&&ep.e);
+    if(x.principal)o.principal=ep.e;if(Array.isArray(x.alts))o.alts=x.alts.map(function(a){return catEncV(a).e});return o}catch(_){return x}})}):v});return r}
 function catDecFicha(f){if(!f||typeof f!=="object")return f;var r={};Object.keys(f).forEach(function(k){var v=f[k];
-  r[k]=v&&Array.isArray(v.esp)?Object.assign({},v,{esp:v.esp.map(function(x){var o=Object.assign({},x);o.n=catDecN(x.n);
-    if(x.principal)o.principal=catDecV(x.principal);if(Array.isArray(x.alts))o.alts=x.alts.map(function(a){return catDecV(a)});return o})}):v});return r}
+  r[k]=v&&Array.isArray(v.esp)?Object.assign({},v,{esp:v.esp.map(function(x){if(!x||typeof x!=="object")return x;try{var o=Object.assign({},x);o.n=catDecN(x.n);
+    if(x.principal)o.principal=catDecV(x.principal);if(Array.isArray(x.alts))o.alts=x.alts.map(function(a){return catDecV(a)});return o}catch(_){return x}})}):v});return r}/* v34.39: um grupo ilegível não impede de ler os outros */
 /* treino em andamento: exercício escolhido em cada série e a assinatura do treino (espaços + nº de passos) */
 function catSig(sig,enc){if(typeof sig!=="string")return sig;return sig.split("|").map(function(p){var m=p.match(/^(.*?)(\d+)$/);if(!m)return p;return(enc?catEncN(m[1]):catDecN(m[1]))+m[2]}).join("|")}
 function catEncCur(c){if(!c||typeof c!=="object")return c;var r={};Object.keys(c).forEach(function(k){var s=c[k];if(!s||typeof s!=="object"){r[k]=s;return}
@@ -129,10 +129,10 @@ function catDecCur(c){if(!c||typeof c!=="object")return c;var r={};Object.keys(c
   var o=Object.assign({},s);if(s.sig)o.sig=catSig(s.sig,0);if(s.log){o.log={};Object.keys(s.log).forEach(function(j){var l=s.log[j];if(l&&l.e){var x=Object.assign({},l);x.v=catDecV(l.e,l.c);delete x.e;delete x.c;o.log[j]=x}else o.log[j]=l})}
   r[k]=o});return r}
 /* lido do aparelho ou de um backup fmt 2: volta para nomes */
-function catDecObj(o){if(!o||typeof o!=="object")return o;
-  if(o.hz2&&!Array.isArray(o.hist))o.hist=catUnpack(o.hz2);
-  else if(o.fmt===2&&Array.isArray(o.hist))o.hist=catDecHist(o.hist);
-  if(o.f===2||o.fmt===2){if(o.ficha)o.ficha=catDecFicha(o.ficha);if(o.cur)o.cur=catDecCur(o.cur)}
+function catDecObj(o){if(!o||typeof o!=="object")return o;/* v34.39: cada parte por si (uma parte ilegível não impede as outras) */
+  try{if(o.hz2&&!Array.isArray(o.hist))o.hist=catUnpack(o.hz2);
+  else if(o.fmt===2&&Array.isArray(o.hist))o.hist=catDecHist(o.hist)}catch(_){}
+  if(o.f===2||o.fmt===2){try{if(o.ficha)o.ficha=catDecFicha(o.ficha)}catch(_){}try{if(o.cur)o.cur=catDecCur(o.cur)}catch(_){o.cur={}}}
   return o}
 /* multiarticular (XP de Força): pelo catálogo; nome fora dele segue a regra antiga por palavras */
 function catMulti(s){var x=s&&s.v?catExN(vSplit(s.v).b):null;return x?x.multi:ATR_MULTI.test((s.v||"")+" "+(s.n||""))}
@@ -190,11 +190,11 @@ const HMAX=3000,HWARN=1800000;let histRev=0;let lastLen=0,saveFail=false;
 function unpackH(z){if(!z||!Array.isArray(z.H))return[];const N=z.N||[],V=z.V||[];
   return z.H.map(h=>{const o={d:h.d,p:h.p,sets:(h.z||[]).map(r=>{const y={n:N[r[0]],k:r[1]};if(r[2]!=null&&r[2]>=0)y.v=V[r[2]];
       if(r[6])y.a=1;y.kg=r[3]??null;y.reps=r[4]??null;if(!y.a)y.rir=r[5]??null;return y})};if(h.dur)o.dur=h.dur;if(h.nt)o.nt=h.nt;if(h.fx)o.fx=1;if(Number.isInteger(h.k))o.k=h.k;return o})}
-function load(){let o;try{const raw=localStorage.getItem(K);o=JSON.parse(raw);/* 1ª abertura com ids: guarda o formato antigo (por nomes) para restauração */if(o&&o.hz&&!o.hz2&&!localStorage.getItem(K+"_v1"))localStorage.setItem(K+"_v1",raw)}catch(e){}
-  try{if(o&&typeof o==="object")catDecObj(o)}catch(e){}
+function load(){let o;try{const raw=localStorage.getItem(K);window.LOADRAW=raw;/* v34.39 */o=JSON.parse(raw);/* 1ª abertura com ids: guarda o formato antigo (por nomes) para restauração */if(o&&o.hz&&!o.hz2&&!localStorage.getItem(K+"_v1"))localStorage.setItem(K+"_v1",raw)}catch(e){}
+  {const nS_=o&&o.hz2&&Array.isArray(o.hz2.H)?o.hz2.H.reduce((s,h)=>s+(h&&Array.isArray(h.z)?h.z.length:0),0):0,nH_=o&&o.hz2&&Array.isArray(o.hz2.H)?o.hz2.H.length:o&&o.fmt===2&&Array.isArray(o.hist)?o.hist.length:0;try{if(o&&typeof o==="object")catDecObj(o)}catch(e){}loadGuarda(o,nH_,nS_);window.LOADRAW=null}/* v34.39: rede de proteção */
   if(o&&o.hz&&!Array.isArray(o.hist))o.hist=unpackH(o.hz);
   if(!o||typeof o!=="object"||Array.isArray(o))o={};
-  return{v:1,age:typeof o.age==="number"?o.age:null,med:Array.isArray(o.med)?o.med.filter(m=>m&&typeof m.d==="number"):[],exp:typeof o.exp==="number"?o.exp:null,mode:o.mode&&typeof o.mode==="object"&&!Array.isArray(o.mode)?o.mode:{},plan:o.plan&&typeof o.plan==="object"&&!Array.isArray(o.plan)?o.plan:{},tab:o.tab||null,ativ:ativLimpa(o.ativ),leit:leitLimpa(o.leit),ficha:fichaLimpa(o.ficha)||{},vAuto:typeof o.vAuto==="string"?o.vAuto:undefined,jk:o.jk&&typeof o.jk==="object"&&!Array.isArray(o.jk)?Object.fromEntries(Object.entries(o.jk).filter(([k,v])=>+k>0&&(v===0||v===1))):{},pause:Array.isArray(o.pause)?o.pause.filter(x=>typeof x==="number"):[],photo:typeof o.photo==="string"&&o.photo.startsWith("data:image")?o.photo:null,gseen:typeof o.gseen==="number"?o.gseen:0,flt:typeof o.flt==="number"?o.flt:0,fichaH:Array.isArray(o.fichaH)?o.fichaH.filter(x=>x&&typeof x.w==="number"&&Array.isArray(x.fix)).map(x=>Array.isArray(x.sem)&&x.sem.length===7?{...x,sem:"c"+Math.min(7,Math.max(1,x.sem.filter(v=>v==="t").length))}:x):[],semana:Array.isArray(o.semana)&&o.semana.length===7&&o.semana.every(x=>"tor".includes(x))?o.semana:undefined,semTreino:Array.isArray(o.semTreino)&&o.semTreino.length===7?o.semTreino:undefined,cicMeta:Number.isInteger(o.cicMeta)&&o.cicMeta>=1&&o.cicMeta<=7?o.cicMeta:undefined,cicAuto:o.cicAuto===1?1:undefined,montV:Number.isInteger(o.montV)?o.montV:undefined,montU:o.montU===1?1:undefined,cicH:cicHLimpa(o.cicH),banco:bancoLimpa(o.banco),bancoAt:bancoAtLimpa(o.bancoAt),diag:Array.isArray(o.diag)?o.diag.filter(x=>x&&typeof x.d==="number"&&typeof x.m==="string").slice(-80):undefined,pnSeen:typeof o.pnSeen==="number"?o.pnSeen:undefined,runs:Array.isArray(o.runs)?o.runs.filter(r=>r&&typeof r.d==="number"&&r.sec>0).map(r=>{const c={...r};if(!(Number.isInteger(c.k)&&c.k>=0&&c.k<=6))delete c.k;return c}):[],lim:Array.isArray(o.lim)?o.lim.filter(k=>typeof k==="string"):[],cur:o.cur&&typeof o.cur==="object"&&!Array.isArray(o.cur)?o.cur:{},hist:Array.isArray(o.hist)?o.hist:[]}}
+  return{v:1,age:typeof o.age==="number"?o.age:null,med:medLimpa(o.med),exp:typeof o.exp==="number"?o.exp:null,mode:o.mode&&typeof o.mode==="object"&&!Array.isArray(o.mode)?o.mode:{},plan:o.plan&&typeof o.plan==="object"&&!Array.isArray(o.plan)?o.plan:{},tab:o.tab||null,ativ:ativLimpa(o.ativ),leit:leitLimpa(o.leit),ficha:fichaLimpa(o.ficha)||{},vAuto:typeof o.vAuto==="string"?o.vAuto:undefined,jk:o.jk&&typeof o.jk==="object"&&!Array.isArray(o.jk)?Object.fromEntries(Object.entries(o.jk).filter(([k,v])=>+k>0&&(v===0||v===1))):{},pause:Array.isArray(o.pause)?o.pause.filter(dataOk):[],photo:typeof o.photo==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(o.photo)&&o.photo.length<3e5?o.photo:null,gseen:typeof o.gseen==="number"?o.gseen:0,flt:typeof o.flt==="number"?o.flt:0,fichaH:Array.isArray(o.fichaH)?o.fichaH.filter(x=>x&&typeof x.w==="number"&&Array.isArray(x.fix)).map(x=>Array.isArray(x.sem)&&x.sem.length===7?{...x,sem:"c"+Math.min(7,Math.max(1,x.sem.filter(v=>v==="t").length))}:x):[],semana:Array.isArray(o.semana)&&o.semana.length===7&&o.semana.every(x=>"tor".includes(x))?o.semana:undefined,semTreino:Array.isArray(o.semTreino)&&o.semTreino.length===7?o.semTreino:undefined,cicMeta:Number.isInteger(o.cicMeta)&&o.cicMeta>=1&&o.cicMeta<=7?o.cicMeta:undefined,cicAuto:o.cicAuto===1?1:undefined,montV:Number.isInteger(o.montV)?o.montV:undefined,montU:o.montU===1?1:undefined,cicH:cicHLimpa(o.cicH),banco:bancoLimpa(o.banco),bancoAt:bancoAtLimpa(o.bancoAt),diag:Array.isArray(o.diag)?o.diag.filter(x=>x&&typeof x.d==="number"&&typeof x.m==="string").slice(-80):undefined,pnSeen:typeof o.pnSeen==="number"?o.pnSeen:undefined,runs:runLimpa(o.runs),lim:Array.isArray(o.lim)?o.lim.filter(k=>typeof k==="string"):[],cur:curLimpa(o.cur),hist:Array.isArray(o.hist)?o.hist.map(histNum).filter(Boolean):[]}}
 let hzC=null,hzK="";
 function save(){const{hist,...rest}=S,key=hist.length+"|"+(hist[0]?.d||0)+"|"+histRev;
   if(key!==hzK||!hzC){hzC=JSON.stringify(catPack(hist));hzK=key}
@@ -844,8 +844,68 @@ function espMover(ver,id,de,para){return fichaEditar(ver,id,L=>{if(!L[de]||para<
 /* voltar um treino para a ficha do app */
 function fichaRestaurar(ver,id){if(!S.ficha)return;const k=fichaKey(ver,id);if(!S.ficha[k])return;const f={...S.ficha};delete f[k];S.ficha=f;planRev++;PC={};save()}
 /* backup: só treinos editados e válidos */
+/* v34.39: um detalhe fora das regras não descarta mais a sessão inteira (antes ela voltava para a lista antiga do app, sem aviso):
+   cada grupo é consertado (padrão do catálogo do espaço, ou um padrão geral); só sai o grupo que não dá para ler; tudo vai para o diagnóstico.
+   Lista vazia (sessão nova, ainda sem grupos) é mantida. Roda no load (antes do jogo): só declarações de função; o registro fica em window.FIXR. */
+function fichaRep(k,i,m){try{(window.FIXR=window.FIXR||[]).push(k+" #"+(i+1)+": "+m)}catch(_){}}
+function espConserta(x,k,i){if(!x||typeof x!=="object"||Array.isArray(x)){fichaRep(k,i,"grupo ilegível (retirado)");return null}
+  if(!espValida(x).length)return x;
+  const y=JSON.parse(JSON.stringify(x)),fx=[],L=fLim();let sp=null,cx=null;try{const X=catIx();sp=y.s&&X.sp[y.s]||null;cx=X.ex}catch(_){}
+  const dw=sp&&sp.def&&Array.isArray(sp.def.w)?sp.def.w:[3,"8–12","90 s"];
+  if(!y.n||typeof y.n!=="string"){if(sp){y.n=sp.n;fx.push("chave")}else{fichaRep(k,i,"grupo sem chave (retirado)");return null}}
+  if(!y.grupo||typeof y.grupo!=="string"){if(sp){y.grupo=sp.grupo;fx.push("grupo")}else{fichaRep(k,i,"grupo sem nome (retirado)");return null}}
+  if(typeof y.regiao!=="string"){y.regiao=sp&&typeof sp.regiao==="string"?sp.regiao:"";fx.push("região")}
+  if(!y.principal||typeof y.principal!=="string"){const a=Array.isArray(y.alts)?y.alts.find(v=>typeof v==="string"&&v):null,c=sp&&cx&&sp.ex&&cx[sp.ex[0]];
+    y.principal=a||(c&&c.n)||"";if(!y.principal){fichaRep(k,i,"grupo sem exercício (retirado)");return null}fx.push("exercício principal")}
+  const al=Array.isArray(y.alts)?y.alts:[],al2=[...new Set(al.filter(a=>typeof a==="string"&&a&&a!==y.principal))].slice(0,L.alts);if(JSON.stringify(al2)!==JSON.stringify(al)){y.alts=al2;fx.push("alternativas")}
+  const aq=Array.isArray(y.aquec)?y.aquec:[],aq2=aq.filter(a=>a&&rxReps().test(a.reps||"")&&rxDesc().test(a.desc||"")).slice(0,L.aquec);if(aq2.length!==aq.length||!Array.isArray(y.aquec)){y.aquec=aq2;fx.push("aquecimento")}
+  const t=y.trab&&typeof y.trab==="object"&&!Array.isArray(y.trab)?y.trab:{};y.trab=t;
+  if(!(Number.isInteger(t.series)&&t.series>=1&&t.series<=L.series)){const n=Math.round(+t.series);t.series=n>=1?Math.min(L.series,n):(+dw[0]||3);fx.push("séries")}
+  if(!rxReps().test(t.reps||"")){t.reps=rxReps().test(dw[1]||"")?dw[1]:"8–12";fx.push("repetições")}
+  if(!rxDesc().test(t.desc||"")){t.desc=rxDesc().test(dw[2]||"")?dw[2]:"90 s";fx.push("descanso")}
+  if(espValida(y).length){fichaRep(k,i,"grupo sem conserto (retirado)");return null}
+  fichaRep(k,i,(y.n||"")+": consertado ("+fx.join(", ")+")");return y}
 function fichaLimpa(o){if(!o||typeof o!=="object"||Array.isArray(o))return undefined;const r={};
-  Object.entries(o).forEach(([k,v])=>{if(/^(short|full):\w+$/.test(k)&&v&&v.ed&&Array.isArray(v.esp)&&v.esp.every(x=>!espValida(x).length))r[k]={ed:true,em:+v.em||0,esp:v.esp}});return r}
+  Object.entries(o).forEach(([k,v])=>{if(!/^(short|full):\w+$/.test(k)||!v||!v.ed||!Array.isArray(v.esp))return;
+    let esp=v.esp.map((x,i)=>espConserta(x,k,i)).filter(Boolean);if(esp.length>fLim().espacos){fichaRep(k,fLim().espacos,"grupos acima do limite (retirados)");esp=esp.slice(0,fLim().espacos)}
+    r[k]={ed:true,em:+v.em||0,esp}});return r}
+
+/* v34.39 — rede de proteção no load: se o app leu menos treinos do que estavam gravados, ou não conseguiu ler o arquivo,
+   guarda uma cópia intacta do original (<chave>_bad) ANTES de qualquer gravação; o aviso vai para o diagnóstico e para a tela (montIni),
+   e o Backup oferece exportar a cópia. Roda no load: só declarações de função. */
+function loadGuarda(o,nH,nS){try{const raw=window.LOADRAW;if(!raw)return;const n=o&&Array.isArray(o.hist)?o.hist.length:-1;let m="";
+  const ss=n>0?o.hist.reduce((a,h)=>a+h.sets.length,0):0,semN=n>0?o.hist.reduce((a,h)=>a+h.sets.filter(y=>!y.n).length,0):0;
+  if(!o||typeof o!=="object"||Array.isArray(o))m="arquivo do app ilegível";else if(nH&&n<nH)m=(nH-Math.max(0,n))+" de "+nH+" treinos ilegíveis";
+  else if(nS&&ss<nS)m=(nS-ss)+" de "+nS+" séries ilegíveis";else if(semN)m=semN+" séries sem grupo";
+  if(!m)return;const bk=K+"_bad",old=localStorage.getItem(bk);if(!old||raw.length>=old.length)localStorage.setItem(bk,raw);window.LOADMSG=m}catch(_){}}
+function loadBadExp(){try{const raw=localStorage.getItem(K+"_bad");if(!raw)return false;const u=URL.createObjectURL(new Blob([raw],{type:"application/json"})),l=document.createElement("a");
+  const d=new Date();l.href=u;l.download="ignite-copia-guardada-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";
+  document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return true}catch(_){return false}}
+function loadBadTem(){try{return!!localStorage.getItem(K+"_bad")}catch(_){return false}}
+
+/* v34.39 — SEGURANÇA DOS NÚMEROS E DATAS: tudo o que entra no app (lido do aparelho ou de um backup) passa por aqui.
+   Valor que não é número válido dentro de limites possíveis vira vazio (null); registro sem data possível sai.
+   Limites: carga 0–1000 kg · repetições/segundos 0–999 · RIR 0–10 · duração 1–1440 min · data entre 2000 e 2100. */
+function numLim(v,a,b){if(v==null||v==="")return null;const n=typeof v==="number"?v:typeof v==="string"&&/^\s*-?\d+([.,]\d+)?\s*$/.test(v)?+v.replace(",","."):NaN;return Number.isFinite(n)&&n>=a&&n<=b?n:null}
+function dataOk(d){return typeof d==="number"&&Number.isFinite(d)&&d>=946684800000&&d<=4102444800000}/* 2000–2100: barra data absurda sem apagar registro feito com o relógio do celular adiantado */
+
+function serieLimpa(y){if(!y||typeof y!=="object"||Array.isArray(y))return null;const o={...y};/* só mexe no que existe e está errado (não acrescenta campos) */
+  if("n" in o&&typeof o.n!=="string")o.n="";else if(typeof o.n==="string"&&o.n.length>120)o.n=o.n.slice(0,120);
+  if("v" in o&&o.v!=null&&typeof o.v!=="string")delete o.v;else if(typeof o.v==="string"&&o.v.length>160)o.v=o.v.slice(0,160);
+  if("k" in o&&!(Number.isInteger(o.k)&&o.k>=1&&o.k<=60))o.k=1;
+  if("kg" in o)o.kg=numLim(o.kg,0,1000);if("reps" in o)o.reps=numLim(o.reps,0,999);if("rir" in o)o.rir=o.a?o.rir===undefined?undefined:numLim(o.rir,0,10):numLim(o.rir,0,10);if(o.rir===undefined&&"rir" in o&&o.a)delete o.rir;return o}
+function histNum(h){if(!h||typeof h!=="object"||!dataOk(h.d)||!Array.isArray(h.sets))return null;const o={...h};if("p" in o&&typeof o.p!=="string")o.p="";else if(typeof o.p==="string"&&o.p.length>80)o.p=o.p.slice(0,80);o.sets=h.sets.map(serieLimpa).filter(Boolean);
+  if(o.dur!=null){o.dur=numLim(o.dur,1,525600);if(o.dur==null)delete o.dur}/* duração: positiva e finita (treino esquecido aberto pode passar de 24 h; o XP já tem teto) */
+  if(o.nt!=null){const nt={};if(typeof o.nt==="object"&&!Array.isArray(o.nt))Object.keys(o.nt).slice(0,40).forEach(k=>{if(typeof o.nt[k]==="string")nt[k.slice(0,120)]=o.nt[k].slice(0,500)});if(Object.keys(nt).length)o.nt=nt;else delete o.nt}
+  if(o.k!=null&&!(Number.isInteger(o.k)&&o.k>=0&&o.k<=6))delete o.k;return o}
+function medLimpa(L){if(!Array.isArray(L))return[];return L.filter(m=>m&&typeof m==="object"&&dataOk(m.d)).map(m=>{const o={d:m.d};Object.keys(m).forEach(k=>{if(k==="d"||k.length>20||!/^[a-z0-9]+$/i.test(k))return;const v=numLim(m[k],k==="age"?10:0.1,k==="age"?120:500);if(v!=null)o[k]=v});return o}).filter(o=>Object.keys(o).length>1)}
+function runLimpa(L){if(!Array.isArray(L))return[];return L.filter(r=>r&&typeof r==="object"&&dataOk(r.d)&&numLim(r.sec,1,86400)!=null).map(r=>{const o={d:r.d,sec:Math.round(numLim(r.sec,1,86400))};
+  const km=numLim(r.km,0,300);if(km)o.km=km;const e=numLim(r.rpe,1,10);if(e)o.rpe=e;if(typeof r.t==="string"&&/^[a-z0-9_]{1,20}$/i.test(r.t))o.t=r.t;if(Number.isInteger(r.k)&&r.k>=0&&r.k<=6)o.k=r.k;return o})}
+function curLimpa(c){if(!c||typeof c!=="object"||Array.isArray(c))return{};const r={};Object.keys(c).slice(0,20).forEach(k=>{const s=c[k];if(!s||typeof s!=="object"||Array.isArray(s))return;const o={...s};
+  if(o.t0!=null&&!dataOk(o.t0))o.t0=null;if(o.t1!=null&&!dataOk(o.t1))delete o.t1;
+  if("done" in s){const dn={};if(s.done&&typeof s.done==="object"&&!Array.isArray(s.done))Object.keys(s.done).forEach(i=>{const v=s.done[i];if(Number.isInteger(v)&&v>=0&&v<=60)dn[i]=v});o.done=dn}
+  if(!("log" in s))return void(r[k]=o);const lg={};if(s.log&&typeof s.log==="object")Object.keys(s.log).forEach(j=>{const l=s.log[j];if(!l||typeof l!=="object")return;lg[j]={...l};if("kg" in l)lg[j].kg=numLim(l.kg,0,1000);if("reps" in l)lg[j].reps=numLim(l.reps,0,999);if("rir" in l)lg[j].rir=numLim(l.rir,0,10);if(lg[j].v!=null&&typeof lg[j].v!=="string")delete lg[j].v});o.log=lg;
+  if(o.open!=null&&!Number.isInteger(o.open))o.open=null;r[k]=o});return r}
 
 /* Leituras do dia: trechos curtos da Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, licença CC BY 3.0 BR. Gerado por esp/gera_leituras.py */
 const LEIT_FONTE="Bíblia Livre (BLIVRE) · © Diego Santos, Mario Sérgio e Marco Teles · CC BY 3.0 BR";
@@ -1103,7 +1163,7 @@ function navTop(){const t=S.tab,sc=SEC(t),G=game();if(sc==="t"){TRL=t;if(DIA==nu
   else if(t==="pf"){ti="Perfil"}else if(t==="h"){ti="Backup";bk="pf"}else if(t==="p"){ti="Limitações";bk="pf"}else if(t==="mt"){const h_=mpHdr();eb=h_.eb;ti=h_.ti;bk="mt"}
   const nw=ntfNovas(G);
   $("#apb").innerHTML=`${bk?`<button class="apb-bk" data-act="${t==="mt"?"mpbk":"tab"}" data-v="${bk}" aria-label="Voltar"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:""}
-    <div class="apb-t">${eb?`<div class="eb">${esc(eb)}</div>`:""}<h1>${ti}</h1></div>
+    <div class="apb-t">${eb?`<div class="eb">${esc(eb)}</div>`:""}<h1>${esc(ti)}</h1></div>
     ${t==="mt"&&typeof mpSvBtn==="function"?mpSvBtn():""}<button class="apb-av" data-act="tab" data-v="pf" aria-label="Perfil${nw?`, ${pl(nw,"notificação nova","notificações novas")}`:""}">${avHTML()}${nw?`<i class="apb-dot"></i>`:""}</button>`;
   let ch=[];
   if(sc==="t")ch=diaTabs();
@@ -1278,7 +1338,7 @@ function pfHTML(){const G=game(),sq=streak(),un=G.cq.filter(c=>c.at).length,ex=S
     ${row(["tab","h"],"💾","Backup",pend?`⚠️ ${pend} ${pend===1?"registro ainda não está":"registros ainda não estão"} no backup`:"✓ Tudo no backup",pend>0)}
     ${row(["tab","p"],"🩹","Limitações",lim.length?lim.join(", "):"Nenhuma marcada")}
   </div></section><input type="file" id="phf" accept="image/*" hidden></div>`}
-function photoPick(f){const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=160,c=document.createElement("canvas");c.width=c.height=s;const x=c.getContext("2d"),m=Math.min(im.width,im.height);
+function photoPick(f){if(!f||f.size>25e6||f.type&&!/^image\//.test(f.type)){toast("Escolha uma imagem de até 25 MB.");return}const rd=new FileReader();rd.onerror=()=>toast("Não foi possível ler a imagem.");rd.onload=()=>{const im=new Image();im.onerror=()=>toast("Não foi possível ler a imagem.");im.onload=()=>{const s=160,c=document.createElement("canvas");c.width=c.height=s;const x=c.getContext("2d"),m=Math.min(im.width,im.height);
   x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);S.photo=c.toDataURL("image/jpeg",.8);save();render();toast("Foto atualizada")};im.src=rd.result};rd.readAsDataURL(f)}
 
 /* ---------- folhas de detalhe ---------- */
@@ -1822,7 +1882,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
   if(a==="tab"){EDH=null;MEDF=false;RUNF=false;JUST=null;S.tab=b.dataset.v;sweep();save();render();scrollTo(0,0)}
   else if(a==="hedit"){EDH=+b.dataset.d;render()}
   else if(a==="hcancel"){EDH=null;render()}
-  else if(a==="hsave"){const x=S.hist.find(h=>h.d===+b.dataset.d);if(x){document.querySelectorAll(".her [data-si]").forEach(inp=>{const y=x.sets[+inp.dataset.si];if(y)y[inp.dataset.f]=num(inp.value)});histRev++}
+  else if(a==="hsave"){const x=S.hist.find(h=>h.d===+b.dataset.d);if(x){document.querySelectorAll(".her [data-si]").forEach(inp=>{const y=x.sets[+inp.dataset.si],f=inp.dataset.f;if(y&&/^(kg|reps|rir)$/.test(f))y[f]=numLim(inp.value,0,f==="kg"?1000:f==="reps"?999:10)});histRev++}
     EDH=null;save();render();toast("Treino corrigido")}
   else if(a==="open"){const rh=b.offsetHeight;s.open=i;render();animOpen(rh);
     const c=$(".card.cur"),tp=c&&c.getBoundingClientRect().top,hb=$(".top").offsetHeight;if(c&&(tp<hb||tp>innerHeight*.55))setTimeout(focusCur,AD)}
@@ -1868,7 +1928,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
   else if(a==="eq"){const kgI=$("#kg"),rir=$("#rir"),key=b.dataset.ex+":"+b.dataset.k,ob=$("#op")?.value||"";if(!ob)return;
     const kg=kgI&&kgI.value!==kgI.dataset.auto?num(kgI.value):null;
     s.log[key]={kg,reps:num($("#rp")?.value),rir:rir?num(rir.value):null,v:vJoin(ob,b.dataset.q)};save();render()}
-  else if(a==="next"){audio();{const o0=$("#op");if(o0&&!o0.value){opOpen(+o0.dataset.ex,+o0.dataset.k,b);return}}
+  else if(a==="next"){audio();{const kq=num($("#kg")?.value),rq=num($("#rp")?.value),iq=$("#rir")?num($("#rir").value):null;if(kq!=null&&!(kq>=0&&kq<=1000)||rq!=null&&!(rq>=0&&rq<=999)||iq!=null&&!(iq>=0&&iq<=10)){vibe(20);toast("Confira os valores: carga 0–1000 · repetições 0–999 · RIR 0–10");return}}{const o0=$("#op");if(o0&&!o0.value){opOpen(+o0.dataset.ex,+o0.dataset.k,b);return}}
     const full=$("#kg")?.value!==""&&$("#rp")?.value!==""&&(!$("#rir")||$("#rir").value!=="");
     if(!full&&b.dataset.armed!=="1"){b.dataset.armed="1";b.classList.add("armed");b.textContent="Confirmar";vibe(20);
       clearTimeout(b._t);b._t=setTimeout(()=>{b.dataset.armed="";b.classList.remove("armed");b.textContent="Concluir série"},4000);return}
@@ -1892,12 +1952,13 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
     l.href=u;l.download=bkName();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
     S.exp=Date.now();save();if(S.tab==="h")render();toast("Backup exportado")}
   else if(a==="import")$("#imp").click();
+  else if(a==="expbad"){if(loadBadExp())toast("Cópia exportada")}
   else if(a==="mednew"){MEDF=true;render();setTimeout(()=>$("#md-peso")?.focus(),50)}
   else if(a==="medcancel"){MEDF=false;render()}
-  else if(a==="medsave"){const dv=$("#md-d")?.value,m={};[...MEDS,...FOLDS].forEach(x=>{const v=num($("#md-"+x.k)?.value);if(v!=null&&v>0)m[x.k]=v});
+  else if(a==="medsave"){const dv=$("#md-d")?.value,m={};[...MEDS,...FOLDS].forEach(x=>{const v=numLim($("#md-"+x.k)?.value,0.1,500);if(v!=null)m[x.k]=v});
     const ag=parseInt($("#md-age")?.value);if(ag>=15&&ag<=90){S.age=ag;if(FOLDS.some(z=>m[z.k]!=null))m.age=ag}
     if(!Object.keys(m).length){toast("Preencha pelo menos uma medida.");return}
-    const dt=dv?new Date(dv+"T08:00:00").getTime():Date.now();m.d=dt;S.med=(S.med||[]).filter(x=>day(x.d)!==day(dt));S.med.push(m);S.med.sort((a,b)=>b.d-a.d);
+    const dt=dv?new Date(dv+"T08:00:00").getTime():Date.now();m.d=dt;{const ant_=(S.med||[]).find(x=>day(x.d)===day(dt));if(ant_)Object.keys(ant_).forEach(k_=>{if(k_!=="d"&&!(k_ in m))m[k_]=ant_[k_]})}S.med=(S.med||[]).filter(x=>day(x.d)!==day(dt));S.med.push(m);S.med.sort((a,b)=>b.d-a.d);
     MEDF=false;save();render();scrollTo(0,0);toast("Medição salva")}
   else if(a==="meddel"){const d0=+b.dataset.d;if(!cfm(b,"Apagar esta medição?","Apagar"))return;S.med=(S.med||[]).filter(x=>x.d!==d0);save();render();toast("Medição apagada")}
   else if(a==="bg")selG(b.dataset.g);
@@ -1916,13 +1977,13 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
     S.hist.splice(j,1);histRev++;save();render();toast("Treino apagado")}
   else if(a==="clear"){if(cfm(b,"Apagar todo o histórico? Esta ação não pode ser desfeita.","Apagar tudo")){S.hist=[];histRev++;save();render()}}
 });
-$("#imp").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+$("#imp").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>15e6){toast("Arquivo grande demais para ser um backup do Ignite.");return}
   try{const o=catDecObj(JSON.parse(await f.text()));if(!o||!Array.isArray(o.hist))throw 0;
-    const seen=new Set(S.hist.map(h=>h.d+h.p));o.hist.forEach(h=>{if(h&&Array.isArray(h.sets)&&!seen.has(h.d+h.p))S.hist.push(h)});
+    const seen=new Set(S.hist.map(h=>h.d+h.p));o.hist.map(histNum).filter(Boolean).forEach(h=>{if(!seen.has(h.d+h.p)){seen.add(h.d+h.p);S.hist.push(h)}});
     
-    if(Array.isArray(o.med)){const have=new Set((S.med||[]).map(m=>day(m.d)));S.med=[...(S.med||[]),...o.med.filter(m=>m&&typeof m.d==="number"&&!have.has(day(m.d)))].sort((a,b)=>b.d-a.d)}
-    if(Array.isArray(o.semana)&&o.semana.length===7&&o.semana.every(x=>"tor".includes(x))&&!S.semana)S.semana=o.semana;if(Array.isArray(o.semTreino)&&o.semTreino.length===7&&(!S.semTreino||S.cicAuto)){S.semTreino=o.semTreino;const ch_=cicHLimpa(o.cicH);if(ch_&&ch_.length)S.cicH=ch_}if(S.cicAuto||!S.cicMeta){if(Number.isInteger(o.cicMeta)&&o.cicMeta>=1&&o.cicMeta<=7)S.cicMeta=o.cicMeta;else delete S.cicMeta;delete S.cicAuto}if(typeof CICK!=="undefined")CICK=null;try{bancoImp(o)}catch(_){}if(Array.isArray(o.leit))S.leit=leitLimpa([...(S.leit||[]),...o.leit]);if(Array.isArray(o.ativ))S.ativ=ativLimpa([...(S.ativ||[]),...o.ativ]);{const fx=fichaLimpa(o.ficha);if(fx)Object.entries(fx).forEach(([k,v])=>{/* v34.25: sessão criada pelo app (em 0) cede para a do backup */if(!(S.ficha&&k in S.ficha)||!(+S.ficha[k].em)&&(+v.em||v.esp.length)){S.ficha={...(S.ficha||{}),[k]:v};planRev++;PC={}}})}if(Array.isArray(o.fichaH)&&o.fichaH.length){const M=new Map((S.fichaH||[]).map(x=>[x.w,x]));o.fichaH.forEach(x=>{if(x&&typeof x.w==="number"&&Array.isArray(x.fix)&&!M.has(x.w))M.set(x.w,x)});S.fichaH=[...M.values()].sort((a,b)=>a.w-b.w)}if(o.jk&&typeof o.jk==="object"&&!Array.isArray(o.jk))Object.entries(o.jk).forEach(([k,v])=>{if(+k>0&&(v===0||v===1)&&!(S.jk&&k in S.jk))S.jk={...(S.jk||{}),[k]:v}});if(Array.isArray(o.pause))S.pause=[...new Set([...(S.pause||[]),...o.pause.filter(x=>typeof x==="number")])];if(Array.isArray(o.lim))S.lim=[...new Set([...(S.lim||[]),...o.lim.filter(k=>typeof k==="string")])];
-    if(Array.isArray(o.runs)){const hv=new Set((S.runs||[]).map(r=>r.d));S.runs=[...(S.runs||[]),...o.runs.filter(r=>r&&typeof r.d==="number"&&r.sec>0&&!hv.has(r.d))].sort((a,b)=>b.d-a.d)}
+    if(Array.isArray(o.med)){const have=new Set((S.med||[]).map(m=>day(m.d)));S.med=[...(S.med||[]),...medLimpa(o.med).filter(m=>!have.has(day(m.d)))].sort((a,b)=>b.d-a.d)}
+    if(Array.isArray(o.semana)&&o.semana.length===7&&o.semana.every(x=>"tor".includes(x))&&!S.semana)S.semana=o.semana;if(Array.isArray(o.semTreino)&&o.semTreino.length===7&&(!S.semTreino||S.cicAuto)){S.semTreino=o.semTreino;const ch_=cicHLimpa(o.cicH);if(ch_&&ch_.length)S.cicH=ch_}if(S.cicAuto||!S.cicMeta){if(Number.isInteger(o.cicMeta)&&o.cicMeta>=1&&o.cicMeta<=7)S.cicMeta=o.cicMeta;else delete S.cicMeta;delete S.cicAuto}if(typeof CICK!=="undefined")CICK=null;try{bancoImp(o)}catch(_){}if(Array.isArray(o.leit))S.leit=leitLimpa([...(S.leit||[]),...o.leit]);if(Array.isArray(o.ativ))S.ativ=ativLimpa([...(S.ativ||[]),...o.ativ]);{const fx=fichaLimpa(o.ficha);if(fx)Object.entries(fx).forEach(([k,v])=>{{const c_=S.cur&&S.cur[k.split(":")[1]];if(c_&&(c_.t0||Object.values(c_.done||{}).some(x=>x>0))){if(S.ficha&&k in S.ficha&&JSON.stringify(S.ficha[k].esp)!==JSON.stringify(v.esp))diag("importar: lista de "+k+" mantida (treino em andamento)");return}}/* v34.25: sessão criada pelo app (em 0) cede para a do backup */if(!(S.ficha&&k in S.ficha)||!(+S.ficha[k].em)&&(+v.em||v.esp.length)){S.ficha={...(S.ficha||{}),[k]:v};planRev++;PC={}}})}if(Array.isArray(o.fichaH)&&o.fichaH.length){const M=new Map((S.fichaH||[]).map(x=>[x.w,x]));o.fichaH.forEach(x=>{if(x&&typeof x.w==="number"&&Array.isArray(x.fix)&&!M.has(x.w))M.set(x.w,x)});S.fichaH=[...M.values()].sort((a,b)=>a.w-b.w)}if(o.jk&&typeof o.jk==="object"&&!Array.isArray(o.jk))Object.entries(o.jk).forEach(([k,v])=>{if(+k>0&&(v===0||v===1)&&!(S.jk&&k in S.jk))S.jk={...(S.jk||{}),[k]:v}});if(Array.isArray(o.pause))S.pause=[...new Set([...(S.pause||[]),...o.pause.filter(dataOk)])];if(Array.isArray(o.lim))S.lim=[...new Set([...(S.lim||[]),...o.lim.filter(k=>typeof k==="string")])];
+    if(Array.isArray(o.runs)){const hv=new Set((S.runs||[]).map(r=>r.d));S.runs=[...(S.runs||[]),...runLimpa(o.runs).filter(r=>!hv.has(r.d))].sort((a,b)=>b.d-a.d)}
     migrate();try{montNorm();S.montV=0;montMig();S.montU=0;montUmaV()}catch(_){}S.hist.sort((a,b)=>b.d-a.d);save();render();toast("Backup importado")}
   catch(x){toast("Arquivo inválido. Use um backup exportado por esta ficha.")}});
 /* troca do exercício feito: guarda o que foi digitado e recalcula a carga sugerida */
@@ -2013,7 +2074,7 @@ function trnRowXP(p,i,e,k){var L=atrLiveEx(p.id),v=Math.round(((L.exR||L.ex)[i])
 
 /* Perfil › Backup (o histórico de treinos foi para Evolução › Atividades) */
 function histHTML(){return`<div class="hd"><div><div class="eb">Seus dados</div><h2>Backup</h2></div></div>`+bkHTML()+
-  `<div class="act"><button class="lk" data-act="export">Exportar backup</button><button class="lk" data-act="import">Importar backup</button><button class="lk" data-act="clear">Apagar histórico</button></div>`}
+  `<div class="act"><button class="lk" data-act="export">Exportar backup</button><button class="lk" data-act="import">Importar backup</button><button class="lk" data-act="clear">Apagar histórico</button></div>${loadBadTem()?`<button class="lk bk-bad" data-act="expbad">Exportar cópia guardada (dados que não puderam ser lidos)</button>`:""}`}
 
 /* Evolução › Atividades: musculação com o detalhe de cada treino */
 function atvMais(){return window.__atvm||(window.__atvm={})}
@@ -2237,7 +2298,7 @@ function montUmaV(){if(S.montU===1)return false;try{if(trnAndamento())return fal
   var f={},ch=false;Object.keys(S.ficha||{}).forEach(function(k){if(k.indexOf("full:")===0)ch=true;else f[k]=S.ficha[k]});
   var st=semTreino().map(function(L){return L.map(function(s){if(s.m==="musc"&&s.v&&s.v!=="short"){ch=true;return Object.assign({},s,{v:"short"})}return s})});
   S.ficha=f;S.semTreino=st;S.mode={};delete S.vAuto;S.montU=1;planRev++;PC={};save();return ch}
-function montIni(){var m=montMig(),n=montNorm();try{if(montUmaV())m=true}catch(_){}if(m||n){PC={};planRev++}MNIOK=true;return m||n}
+function montIni(){try{if(window.LOADMSG){diag("dados: "+window.LOADMSG+" · cópia guardada");var lm=window.LOADMSG;window.LOADMSG=null;setTimeout(function(){try{toast("⚠️ Parte dos dados não pôde ser lida · uma cópia foi guardada em Backup")}catch(_){}},400);save()}}catch(_){}try{var fr=window.FIXR;if(fr&&fr.length){fr.slice(0,20).forEach(function(x){diag("ficha: "+x)});window.FIXR=[];save()}}catch(_){}/* v34.39: consertos da ficha feitos no load */var m=montMig(),n=montNorm();try{if(montUmaV())m=true}catch(_){}if(m||n){PC={};planRev++}MNIOK=true;return m||n}
 if(!window.MNIOK){try{if(montIni())render()}catch(err){try{diag("montador: "+(err&&err.message||err))}catch(_){}}}
 /* sessão nova de musculação (+ Nova sessão) começa vazia, para montar com o catálogo */
 /* musculação recém-colocada numa sessão: lista vazia */
