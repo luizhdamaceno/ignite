@@ -2,7 +2,7 @@
    v35.10 (segurança): só cuida dos arquivos do próprio app (lista FILES), na própria origem; grava cada um uma vez só (sem a parte "?…",
    que enchia o cache com cópias); só apaga caches do Ignite (luizhdamaceno.github.io é a mesma origem para todos os sites da conta);
    a instalação baixa os arquivos direto da rede (sem cópia velha do navegador). Rede primeiro; com mais de 3 s ou sem sinal, abre do cache. */
-const VERSION="ficha-v35-22",PREFIXO="ficha-",FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+const VERSION="ficha-v35-23",PREFIXO="ficha-",FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 const RAIZ=new URL("./",self.location.href),CONHECIDOS=new Set(FILES.map(f=>new URL(f,RAIZ).pathname));
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION&&x.startsWith(PREFIXO)).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
